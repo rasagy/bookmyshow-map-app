@@ -1,6 +1,11 @@
 import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+// Vite doesn't statically discover the worker file maplibre-gl loads at runtime,
+// so it gets dropped from the production build unless we import + register it explicitly.
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useEffect, useRef } from 'react'
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl)
 import type { Coords } from '../utils/geolocation'
 import { BENGALURU_CENTER } from '../utils/geolocation'
 import type { Place, Theater } from '../types'
