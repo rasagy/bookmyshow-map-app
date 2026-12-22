@@ -1,0 +1,76 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--bms-bg);
+  border-bottom: 1px solid var(--bms-border);
+  box-shadow: var(--bms-shadow);
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+.brand-book,
+.brand-show {
+  color: var(--bms-red);
+}
+
+.brand-my {
+  color: var(--bms-ink);
+}
+
+.movie-meta {
+  min-width: 0;
+  border-left: 1px solid var(--bms-border);
+  padding-left: 16px;
+}
+
+.movie-meta h1 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.movie-sub {
+  font-size: 12px;
+  color: var(--bms-grey);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.movie-sub .rating {
+  color: #1a7a3c;
+  font-weight: 700;
+}
+
+.movie-sub .dot {
+  color: var(--bms-grey-light);
+}
+
+.movie-sub .cert {
+  border: 1px solid var(--bms-grey-light);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+
+@media (max-width: 599px) {
+  .movie-sub span:nth-child(n + 5) {
+    display: none;
+  }
+}

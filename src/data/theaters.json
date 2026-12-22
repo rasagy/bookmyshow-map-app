@@ -1,0 +1,74 @@
+[
+  {
+    "id": "t1",
+    "name": "PVR: Forum Mall, Koramangala",
+    "area": "Koramangala",
+    "lat": 12.9345,
+    "lng": 77.6115,
+    "showtimes": ["10:30 AM", "1:45 PM", "5:00 PM", "9:15 PM"],
+    "priceRange": "₹220 - ₹480"
+  },
+  {
+    "id": "t2",
+    "name": "PVR: Orion Mall, Rajajinagar",
+    "area": "Rajajinagar",
+    "lat": 13.0108,
+    "lng": 77.5554,
+    "showtimes": ["11:00 AM", "2:15 PM", "6:30 PM", "9:45 PM"],
+    "priceRange": "₹200 - ₹450"
+  },
+  {
+    "id": "t3",
+    "name": "INOX: Garuda Mall, Magrath Road",
+    "area": "Ashok Nagar",
+    "lat": 12.9716,
+    "lng": 77.6069,
+    "showtimes": ["10:00 AM", "1:15 PM", "4:45 PM", "8:30 PM"],
+    "priceRange": "₹180 - ₹400"
+  },
+  {
+    "id": "t4",
+    "name": "PVR: Phoenix Marketcity, Whitefield",
+    "area": "Mahadevapura",
+    "lat": 12.9966,
+    "lng": 77.6956,
+    "showtimes": ["10:15 AM", "1:30 PM", "5:15 PM", "9:00 PM"],
+    "priceRange": "₹250 - ₹520"
+  },
+  {
+    "id": "t5",
+    "name": "Cinepolis: Royal Meenakshi Mall",
+    "area": "Bannerghatta Road",
+    "lat": 12.8996,
+    "lng": 77.5953,
+    "showtimes": ["11:30 AM", "2:45 PM", "6:00 PM", "9:30 PM"],
+    "priceRange": "₹190 - ₹420"
+  },
+  {
+    "id": "t6",
+    "name": "PVR: Vega City Mall, JP Nagar",
+    "area": "JP Nagar",
+    "lat": 12.9081,
+    "lng": 77.6006,
+    "showtimes": ["10:45 AM", "2:00 PM", "5:30 PM", "8:45 PM"],
+    "priceRange": "₹210 - ₹460"
+  },
+  {
+    "id": "t7",
+    "name": "INOX: Mantri Square, Malleshwaram",
+    "area": "Malleshwaram",
+    "lat": 13.0098,
+    "lng": 77.5712,
+    "showtimes": ["9:45 AM", "1:00 PM", "4:15 PM", "7:45 PM"],
+    "priceRange": "₹170 - ₹390"
+  },
+  {
+    "id": "t8",
+    "name": "PVR: Nexus Mall, Koramangala",
+    "area": "Koramangala",
+    "lat": 12.9352,
+    "lng": 77.6101,
+    "showtimes": ["11:15 AM", "2:30 PM", "6:15 PM", "9:50 PM"],
+    "priceRange": "₹230 - ₹500"
+  }
+]

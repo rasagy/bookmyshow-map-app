@@ -1,0 +1,30 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.map-pane {
+  position: relative;
+  flex: 1;
+}
+
+@media (max-width: 899px) {
+  .app-main {
+    display: block;
+  }
+
+  .map-pane {
+    position: absolute;
+    inset: 0;
+  }
+}

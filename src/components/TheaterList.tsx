@@ -1,0 +1,72 @@
+import type { LocationStatus } from '../utils/geolocation'
+import type { Theater } from '../types'
+import TheaterCard from './TheaterCard'
+import './TheaterList.css'
+
+export default function TheaterList({
+  theaters,
+  selectedId,
+  onSelect,
+  expanded,
+  onToggleExpanded,
+  locationStatus,
+  onRequestLocation,
+}: {
+  theaters: Theater[]
+  selectedId: string | null
+  onSelect: (id: string) => void
+  expanded: boolean
+  onToggleExpanded: () => void
+  locationStatus: LocationStatus
+  onRequestLocation: () => void
+}) {
+  return (
+    <section className={`theater-list-panel${expanded ? ' expanded' : ''}`}>
+      <button type="button" className="sheet-handle" onClick={onToggleExpanded} aria-label="Toggle theater list">
+        <span className="sheet-handle-bar" />
+      </button>
+
+      <div className="theater-list-heading">
+        <h2>Theaters near you</h2>
+        <LocationNote status={locationStatus} onRequestLocation={onRequestLocation} />
+      </div>
+
+      <div className="theater-list-scroll">
+        {theaters.map((t) => (
+          <TheaterCard
+            key={t.id}
+            theater={t}
+            isSelected={t.id === selectedId}
+            onSelect={() => onSelect(t.id)}
+          />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function LocationNote({
+  status,
+  onRequestLocation,
+}: {
+  status: LocationStatus
+  onRequestLocation: () => void
+}) {
+  if (status === 'granted') {
+    return <p className="location-note ok">Sorted by distance from your location</p>
+  }
+  if (status === 'locating') {
+    return <p className="location-note">Finding your location…</p>
+  }
+  if (status === 'denied' || status === 'unsupported') {
+    return (
+      <p className="location-note">
+        Showing distance from central Bengaluru.{' '}
+        <button type="button" className="location-retry" onClick={onRequestLocation}>
+          Try enabling location
+        </button>
+      </p>
+    )
+  }
+  return null
+}

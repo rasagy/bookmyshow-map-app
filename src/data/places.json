@@ -1,0 +1,18 @@
+[
+  { "id": "p1", "theaterId": "t1", "name": "Truffles", "type": "restaurant", "lat": 12.9339, "lng": 77.6106, "rating": 4.4 },
+  { "id": "p2", "theaterId": "t1", "name": "Third Wave Coffee", "type": "cafe", "lat": 12.9350, "lng": 77.6120, "rating": 4.2 },
+  { "id": "p3", "theaterId": "t1", "name": "Forum Mall Parking", "type": "parking", "lat": 12.9346, "lng": 77.6117, "rating": 3.9 },
+  { "id": "p4", "theaterId": "t1", "name": "Meghana Foods", "type": "restaurant", "lat": 12.9330, "lng": 77.6098, "rating": 4.3 },
+
+  { "id": "p5", "theaterId": "t3", "name": "Empire Restaurant", "type": "restaurant", "lat": 12.9720, "lng": 77.6075, "rating": 4.1 },
+  { "id": "p6", "theaterId": "t3", "name": "Starbucks MG Road", "type": "cafe", "lat": 12.9754, "lng": 77.6066, "rating": 4.3 },
+  { "id": "p7", "theaterId": "t3", "name": "Garuda Mall Parking", "type": "parking", "lat": 12.9717, "lng": 77.6071, "rating": 3.8 },
+  { "id": "p8", "theaterId": "t3", "name": "Nagarjuna", "type": "restaurant", "lat": 12.9700, "lng": 77.6050, "rating": 4.2 },
+
+  { "id": "p9", "theaterId": "t4", "name": "Chili's", "type": "restaurant", "lat": 12.9970, "lng": 77.6960, "rating": 4.0 },
+  { "id": "p10", "theaterId": "t4", "name": "Cafe Coffee Day", "type": "cafe", "lat": 12.9960, "lng": 77.6950, "rating": 3.9 },
+  { "id": "p11", "theaterId": "t4", "name": "Phoenix Marketcity Parking", "type": "parking", "lat": 12.9967, "lng": 77.6958, "rating": 4.0 },
+  { "id": "p12", "theaterId": "t4", "name": "Punjab Grill", "type": "restaurant", "lat": 12.9975, "lng": 77.6965, "rating": 4.4 },
+  { "id": "p13", "theaterId": "t4", "name": "Costa Coffee", "type": "cafe", "lat": 12.9955, "lng": 77.6945, "rating": 4.1 },
+  { "id": "p14", "theaterId": "t4", "name": "Open Parking Lot 2", "type": "parking", "lat": 12.9962, "lng": 77.6952, "rating": 3.7 }
+]

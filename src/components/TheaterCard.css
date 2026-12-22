@@ -1,0 +1,70 @@
+.theater-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--bms-bg);
+  border: 1px solid var(--bms-border);
+  border-radius: var(--bms-radius);
+  padding: 12px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.theater-card:hover {
+  border-color: var(--bms-grey-light);
+}
+
+.theater-card-selected {
+  border-color: var(--bms-red);
+  box-shadow: 0 0 0 1px var(--bms-red);
+}
+
+.theater-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.theater-card-top h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.theater-distance {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bms-red);
+}
+
+.theater-area {
+  font-size: 12px;
+  color: var(--bms-grey);
+  margin-top: 2px;
+}
+
+.theater-showtimes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.showtime-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bms-ink);
+  border: 1px solid var(--bms-border);
+  border-radius: var(--bms-radius-sm);
+  padding: 4px 8px;
+}
+
+.theater-price {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--bms-grey);
+}
