@@ -17,6 +17,14 @@
   --color-cafe: #8b5cf6;
   --color-parking: #0ea5e9;
   --color-theater: var(--bms-red);
+
+  --bms-green: #4caf50;
+  --bms-green-dark: #2e7d32;
+  --bms-green-soft: #e8f5e9;
+  --bms-amber: #f59e0b;
+  --bms-amber-dark: #b45309;
+  --bms-amber-soft: #fef3c7;
+  --bms-red-soft: #fde2e7;
 }
 
 * {

@@ -10,6 +10,14 @@ BookMyShow shows a list of theaters for a movie, but no map — so it's hard to 
 - **Mobile layout**: full-screen map with a bottom sheet (scrollable theater list) that slides up over it.
 - **Desktop layout**: Google Maps-style split view — scrollable theater list as a left-side panel, map filling the right side, with small floating filter chips (Theaters / Food / Parking / Cafes) sitting on top of the map.
 
+### Theater Card Design (TheaterCard component)
+- **Chain + venue name**: the theater name is split on its colon (e.g. "PVR: Forum Mall, Koramangala") into a chain name, shown bold plus a small logo-initials badge (e.g. "PVR", "INOX"), and the venue, so the card reads like a real listing instead of a flat string.
+- **Meta line**: distance and a static "Cancellation available" note sit directly under the name, mirroring BookMyShow's own card layout. "Cancellation available" is decorative (no backing data) — acceptable since all data here is dummy, per the project's scope.
+- **Favorite heart & info icon**: local, presentational-only UI state (not persisted, not lifted to `App.tsx`) — they make the card feel complete without expanding the data model.
+- **Showtime pills — booking status colors**: each pill is tinted green/yellow/red (available / filling fast / sold out) via a deterministic hash of theater id + time, so the grid shows a realistic mix of statuses without needing real booking data. Pills use a thicker colored left border and near-square (2px) corners rather than full rounding, to read as status chips rather than generic buttons.
+- **Rejected: copy-to-clipboard action**: an earlier pass added a "Copy" chip (copies theater name + area to clipboard) next to the price range, matching a reference screenshot's action-icon row. Removed after review — it didn't add real value to the prototype, so the actions row now shows only the price-range chip.
+- **Rejected: format/screen-type grouping**: the reference screenshot grouped showtimes under headings like "ENGLISH 3D" / "ENGLISH 4DX" with per-pill screen tags (GOLD/ATMOS/PXL). Deliberately not adopted — it would require extending `theaters.json`/`types.ts` with format/screen-type data; the flat `showtimes: string[]` list was kept and just restyled.
+
 ## Capabilities (Functional Scope)
 - Shows theaters for one sample movie on a map, with pins.
 - Shows nearby places (restaurants, cafes, parking) near a selected theater, toggleable by category.
