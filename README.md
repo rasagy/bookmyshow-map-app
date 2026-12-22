@@ -1,32 +1,9 @@
-# React + TypeScript + Vite
+# BookMyShow Map Concept
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A student project exploring what BookMyShow's theater listing could look like with a **map view** — so you can see which theaters are actually nearby, and what's around them (food, cafes, parking) before or after a movie.
 
-Currently, two official plugins are available:
+This is an assignment/portfolio prototype (NID course), not an official BookMyShow product. All movie, theater, and place data is made up, though placed at real Bengaluru locations. Uses BookMyShow's visual style for the exercise — see the "Concept prototype" badge on the app itself.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Live demo:** https://rasagy.in/bookmyshow-map-app/
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Built with React, Vite, TypeScript, and MapLibre GL JS. See [CLAUDE.md](CLAUDE.md) for how the project is structured, and [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md) for the design rationale.
