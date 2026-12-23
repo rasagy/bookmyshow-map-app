@@ -54,3 +54,8 @@ export function useUserLocation() {
 
   return { coords, status, requestLocation }
 }
+
+/** Straight-line distance x 1.3 for real streets, at 80 m per minute. */
+export function walkMinutes(a: Coords, b: Coords): number {
+  return Math.max(1, Math.round((haversineKm(a, b) * 1000 * 1.3) / 80))
+}

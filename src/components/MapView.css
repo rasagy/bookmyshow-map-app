@@ -3,67 +3,166 @@
   inset: 0;
 }
 
-.map-pin {
-  border: none;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: var(--bms-shadow-lg);
-  font-size: 15px;
+/* MapLibre sets `transform` on marker elements. Never set transform on
+   .theater-marker or .place-marker; style the child instead. */
+.theater-marker,
+.place-marker {
+  border: 0;
+  background: none;
   padding: 0;
+  cursor: pointer;
   font-family: var(--bms-font);
 }
+.place-marker { z-index: 1; }
+.theater-marker { z-index: 2; }
+.theater-marker.is-hovered { z-index: 3; }
+.theater-marker.is-selected { z-index: 4; }
 
-.map-pin-theater {
+.theater-marker-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin-bottom: 6px;
+  padding: 0 10px;
+  border-radius: 8px;
   background: var(--bms-red);
   color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  /* the white outline keeps neighbouring pins apart */
+  box-shadow: 0 0 0 1.5px #fff, 0 2px 8px rgba(0, 0, 0, 0.3);
+  transform-origin: 50% calc(100% + 6px);
+  transition: transform 0.18s var(--ease-out), background 0.18s, color 0.18s;
 }
-
-.map-pin-place {
-  width: 26px;
-  height: 26px;
-  font-size: 11px;
-  color: #fff;
-  font-weight: 700;
-}
-
-/* counter-rotate the glyph so it reads upright inside the teardrop pin */
-.map-pin::before {
-  content: attr(data-glyph);
-  display: inline-block;
+.theater-marker-pill::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: inherit;
+  border-radius: 0 0 2px 0;
   transform: rotate(45deg);
 }
 
-.map-pin-active {
-  outline: 3px solid var(--bms-ink);
-  outline-offset: 2px;
-  z-index: 5;
+.theater-marker:hover .theater-marker-pill,
+.theater-marker.is-hovered .theater-marker-pill { transform: scale(1.08); }
+
+.theater-marker.is-selected .theater-marker-pill {
+  transform: scale(1.15);
+}
+
+/* With a theater selected, the others step back so only one label is red */
+.map-view:has(.theater-marker.is-selected) .theater-marker:not(.is-selected) .theater-marker-pill {
+  background: var(--bms-bg);
+  color: var(--bms-red-dark);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* City-level zoom: drop the price and shrink */
+.is-far .theater-marker:not(.is-selected) .theater-marker-price { display: none; }
+.is-far .theater-marker:not(.is-selected) .theater-marker-pill {
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+.is-far .theater-marker:not(.is-selected) b { font-size: 0; }
+.is-far .theater-marker:not(.is-selected) b::before {
+  content: attr(data-short);
+  font-size: 10px;
+}
+
+.place-marker-dot {
+  display: grid;
+  place-items: center;
+  width: 27px; /* 23px inside the border, so a 15px icon centres on whole pixels */
+  height: 27px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.16s, transform 0.32s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.place-marker-dot svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  fill: #fff;
+}
+.place-restaurant { background: var(--color-restaurant); }
+.place-cafe { background: var(--color-cafe); }
+.place-parking { background: var(--color-parking); }
+
+/* Added by MapView once the walking ring has reached this place */
+.place-marker { pointer-events: none; }
+.place-marker.is-in { pointer-events: auto; }
+.place-marker.is-in .place-marker-dot { opacity: 1; transform: none; }
+.place-marker.is-out { pointer-events: none; }
+.place-marker.is-out .place-marker-dot {
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.12s var(--ease-out);
+}
+
+/* Opening sequence: hidden until it starts, then nearest theater first */
+.map-view[data-intro='pending'] .theater-marker-pill,
+.map-view[data-intro='pending'] .user-dot { opacity: 0; }
+.map-view[data-intro='playing'] .theater-marker-pill {
+  animation: pin-drop 0.42s var(--ease-out) backwards;
+  animation-delay: calc(120ms + var(--i) * 60ms);
+}
+.map-view[data-intro='playing'] .user-dot { animation: dot-in 0.3s backwards; }
+@keyframes pin-drop {
+  from { opacity: 0; transform: translateY(-28px); }
+}
+@keyframes dot-in {
+  from { opacity: 0; }
 }
 
 .user-dot {
   width: 16px;
   height: 16px;
+  border: 3px solid #fff;
   border-radius: 50%;
   background: #1a73e8;
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 2px #1a73e8, var(--bms-shadow);
+  box-shadow: 0 0 0 6px rgba(26, 115, 232, 0.2), 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
-.place-popup {
-  font-size: 12px;
-  font-family: var(--bms-font);
-}
-
-.place-popup-meta {
+.map-view .maplibregl-popup { z-index: 5; }
+.place-popup .maplibregl-popup-content {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  box-shadow: var(--bms-shadow-lg);
+  font: 400 12px/1.4 var(--bms-font);
   color: var(--bms-grey);
-  text-transform: capitalize;
+}
+/* Grow from the pin. MapLibre owns the transform on the popup itself. */
+.place-popup .maplibregl-popup-content {
+  transform-origin: 50% 100%;
+  transition: opacity 0.15s var(--ease-out), transform 0.15s var(--ease-out);
+}
+.place-popup.maplibregl-popup-anchor-top .maplibregl-popup-content { transform-origin: 50% 0; }
+.place-popup.maplibregl-popup-anchor-left .maplibregl-popup-content { transform-origin: 0 50%; }
+.place-popup.maplibregl-popup-anchor-right .maplibregl-popup-content { transform-origin: 100% 50%; }
+.place-popup .maplibregl-popup-tip { transition: opacity 0.15s var(--ease-out); }
+@starting-style {
+  .place-popup .maplibregl-popup-content { opacity: 0; transform: scale(0.97); }
+  .place-popup .maplibregl-popup-tip { opacity: 0; }
+}
+.place-popup strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bms-ink);
 }
 
-.maplibregl-ctrl-attrib {
-  font-size: 10px;
-}
+.maplibregl-ctrl-attrib { font-size: 10px; }

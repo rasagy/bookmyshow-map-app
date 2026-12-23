@@ -28,3 +28,12 @@
     inset: 0;
   }
 }
+
+.filter-chips,
+.all-theaters {
+  transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+}
+@starting-style {
+  .filter-chips,
+  .all-theaters { opacity: 0; transform: translateY(-6px); }
+}

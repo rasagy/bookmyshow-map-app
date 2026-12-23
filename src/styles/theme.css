@@ -53,6 +53,9 @@ button {
   font-family: inherit;
 }
 
+.maki { display: inline-flex; flex-shrink: 0; }
+.maki svg { display: block; width: 15px; height: 15px; fill: currentColor; }
+
 :focus-visible { outline: 2px solid var(--bms-red-dark); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

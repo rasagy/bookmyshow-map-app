@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import movie from './data/movie.json'
 import theatersData from './data/theaters.json'
 import placesData from './data/places.json'
@@ -27,14 +27,7 @@ export default function App() {
     new Set(['restaurant', 'cafe', 'parking']),
   )
   const [expanded, setExpanded] = useState(false)
-
-  // Default to the closest theater once distances are known
-  useEffect(() => {
-    if (!selectedTheaterId && sortedTheaters.length > 0) {
-      setSelectedTheaterId(sortedTheaters[0].id)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sortedTheaters.length])
+  const [hoveredTheaterId] = useState<string | null>(null)
 
   const visiblePlaces = useMemo(() => {
     if (!selectedTheaterId) return []
@@ -69,13 +62,16 @@ export default function App() {
           onRequestLocation={requestLocation}
         />
         <div className="map-pane">
-          <FilterChips active={activeFilters} onToggle={toggleFilter} />
+          {selectedTheaterId && (
+            <FilterChips active={activeFilters} onToggle={toggleFilter} />
+          )}
           <MapView
             theaters={sortedTheaters}
             places={visiblePlaces}
             selectedTheaterId={selectedTheaterId}
+            hoveredTheaterId={hoveredTheaterId}
             onSelectTheater={(id) => setSelectedTheaterId(id)}
-            userCoords={coords}
+            userCoords={status === 'granted' ? coords : null}
           />
         </div>
       </main>
