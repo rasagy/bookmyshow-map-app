@@ -62,13 +62,15 @@
   place-items: center;
   width: var(--count-size);
   height: var(--count-size);
+  box-sizing: border-box;
+  border: 1px solid var(--bms-border);
   border-radius: 50%;
-  background: var(--bms-grey);
-  color: #fff;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  background: #fff;
+  font-weight: 700;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .chip-active .chip-count {
-  background: #fff;
+  border-color: transparent;
   color: var(--chip);
 }
