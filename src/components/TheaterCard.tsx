@@ -45,48 +45,48 @@ export default function TheaterCard({
 }) {
   const [isFavorite, setIsFavorite] = useState(false)
 
-  const { chain, rest } = splitChainName(theater.name)
-
-  function handleKeyDown(event: React.KeyboardEvent) {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      onSelect()
-    }
-  }
+  const { chain } = splitChainName(theater.name)
 
   function handleFavorite(event: React.MouseEvent) {
     event.stopPropagation()
     setIsFavorite((prev) => !prev)
   }
 
+  function handleName(event: React.MouseEvent) {
+    event.stopPropagation()
+    onSelect()
+  }
+
   return (
     <div
-      role="button"
-      tabIndex={0}
       className={`theater-card${isSelected ? ' theater-card-selected' : ''}`}
       onClick={onSelect}
-      onKeyDown={handleKeyDown}
     >
       <div className="theater-card-header">
-        <div className="theater-logo" aria-hidden="true">
+        <div className="theater-logo" data-chain={chain} aria-hidden="true">
           {chainInitials(chain)}
         </div>
 
         <div className="theater-heading">
-          <div className="theater-name-row">
-            <h3>
-              {chain && <span className="theater-chain">{chain}: </span>}
-              {rest}
-            </h3>
-            <span className="info-icon" title={`${theater.area}, Bengaluru`}>
-              ⓘ
-            </span>
-          </div>
+          <h3>
+            <button
+              type="button"
+              className="theater-name"
+              title={theater.name}
+              onClick={handleName}
+            >
+              {theater.name}
+            </button>
+          </h3>
           <div className="theater-meta">
             {theater.distanceKm !== undefined && (
-              <span className="theater-distance">{theater.distanceKm.toFixed(1)} km</span>
+              <>
+                <span className="theater-distance">{theater.distanceKm.toFixed(1)} km</span>
+                <span className="meta-sep">|</span>
+              </>
             )}
-            <span className="meta-dot">·</span>
+            <span>{theater.priceRange.replace(' - ', '–')}</span>
+            <span className="meta-sep">|</span>
             <span>Cancellation available</span>
           </div>
         </div>
@@ -107,21 +107,6 @@ export default function TheaterCard({
             />
           </svg>
         </button>
-      </div>
-
-      <div className="theater-actions-row">
-        <span className="action-chip price-chip">
-          <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-            <path
-              d="M6 4h10M6 9h10M8 4c3 2 3 5 0 7m-2 0h10l-7 7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-          {theater.priceRange}
-        </span>
       </div>
 
       <div className="theater-showtimes">
