@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import movie from './data/movie.json'
 import theatersData from './data/theaters.json'
 import placesData from './data/places.json'
@@ -28,6 +28,17 @@ export default function App() {
   )
   const [expanded, setExpanded] = useState(false)
   const [hoveredTheaterId] = useState<string | null>(null)
+
+  // Escape goes back to all theaters, unless it's meant for the About modal
+  useEffect(() => {
+    if (!selectedTheaterId) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
+      setSelectedTheaterId(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedTheaterId])
 
   const visiblePlaces = useMemo(() => {
     if (!selectedTheaterId) return []
@@ -63,7 +74,16 @@ export default function App() {
         />
         <div className="map-pane">
           {selectedTheaterId && (
-            <FilterChips active={activeFilters} onToggle={toggleFilter} />
+            <>
+              <FilterChips active={activeFilters} onToggle={toggleFilter} />
+              <button
+                type="button"
+                className="all-theaters"
+                onClick={() => setSelectedTheaterId(null)}
+              >
+                All theaters
+              </button>
+            </>
           )}
           <MapView
             theaters={sortedTheaters}

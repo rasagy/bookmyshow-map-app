@@ -22,7 +22,7 @@ export function haversineKm(a: Coords, b: Coords): number {
   return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
 }
 
-export type LocationStatus = 'idle' | 'locating' | 'granted' | 'denied' | 'unsupported'
+export type LocationStatus = 'idle' | 'locating' | 'granted' | 'far' | 'denied' | 'unsupported'
 
 export function useUserLocation() {
   const [coords, setCoords] = useState<Coords>(BENGALURU_CENTER)
@@ -36,8 +36,10 @@ export function useUserLocation() {
     setStatus('locating')
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude })
-        setStatus('granted')
+        const here = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+        const isFar = haversineKm(here, BENGALURU_CENTER) > 60
+        setCoords(isFar ? BENGALURU_CENTER : here)
+        setStatus(isFar ? 'far' : 'granted')
       },
       () => {
         setCoords(BENGALURU_CENTER)

@@ -53,7 +53,12 @@ function LocationNote({
   onRequestLocation: () => void
 }) {
   if (status === 'granted') {
-    return <p className="location-note ok">Sorted by distance from your location</p>
+    return <p className="location-note ok">Sorted by distance from you</p>
+  }
+  if (status === 'far') {
+    return (
+      <p className="location-note">You're outside Bengaluru. Distances are from the city centre.</p>
+    )
   }
   if (status === 'locating') {
     return <p className="location-note">Finding your location…</p>
@@ -61,9 +66,9 @@ function LocationNote({
   if (status === 'denied' || status === 'unsupported') {
     return (
       <p className="location-note">
-        Showing distance from central Bengaluru.{' '}
+        Distances from city centre ·{' '}
         <button type="button" className="location-retry" onClick={onRequestLocation}>
-          Try enabling location
+          Use my location
         </button>
       </p>
     )

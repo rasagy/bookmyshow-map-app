@@ -29,11 +29,10 @@
   background: none;
   border: none;
   padding: 0;
-  color: var(--bms-red);
+  color: var(--bms-red-dark);
   font-weight: 700;
   font-size: 12px;
   cursor: pointer;
-  text-decoration: underline;
 }
 
 .theater-list-scroll {
