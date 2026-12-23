@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { LocationStatus } from '../utils/geolocation'
 import type { SelectedShow, Theater } from '../types'
+import type { IntroState } from '../utils/useIntro'
 import { useReorder } from '../utils/useReorder'
 import { useSheetDrag } from '../utils/useSheetDrag'
 import DateStrip from './DateStrip'
@@ -18,6 +19,7 @@ export default function TheaterList({
   onHover,
   favourites,
   onToggleFavourite,
+  intro,
   expanded,
   setExpanded,
   locationStatus,
@@ -33,6 +35,7 @@ export default function TheaterList({
   onHover: (id: string | null) => void
   favourites: Set<string>
   onToggleFavourite: (id: string) => void
+  intro: IntroState
   expanded: boolean
   setExpanded: (next: boolean) => void
   locationStatus: LocationStatus
@@ -40,7 +43,7 @@ export default function TheaterList({
 }) {
   const listRef = useRef<HTMLDivElement>(null)
   const { panelRef, handlers } = useSheetDrag(expanded, setExpanded)
-  useReorder(listRef, theaters.map((t) => t.id).join(), true)
+  useReorder(listRef, theaters.map((t) => t.id).join(), intro === 'done')
 
   useEffect(() => {
     // Wait for card details to finish folding (240ms), because that moves the cards
@@ -89,10 +92,11 @@ export default function TheaterList({
         </div>
       </div>
 
-      <div className="theater-list-scroll" ref={listRef}>
-        {theaters.map((t) => (
+      <div className="theater-list-scroll" ref={listRef} data-intro={intro}>
+        {theaters.map((t, index) => (
           <TheaterCard
             key={t.id}
+            index={index}
             theater={t}
             selectedDate={selectedDate}
             onHover={(isOver) => onHover(isOver ? t.id : null)}

@@ -253,3 +253,13 @@
 .nearby-parking {
   color: var(--color-parking);
 }
+
+/* Opening sequence. The delay must match the pins' delay in MapView.css. */
+[data-intro='pending'] .theater-card { opacity: 0; }
+[data-intro='playing'] .theater-card {
+  animation: card-in 0.42s var(--ease-out) backwards;
+  animation-delay: calc(120ms + var(--i) * 60ms);
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(16px); }
+}

@@ -65,6 +65,7 @@ function endTime(start: string, duration: string): string {
 
 export default function TheaterCard({
   theater,
+  index,
   selectedDate,
   isSelected,
   onSelect,
@@ -75,6 +76,7 @@ export default function TheaterCard({
   onToggleShow,
 }: {
   theater: Theater
+  index: number
   selectedDate: string
   isSelected: boolean
   onSelect: () => void
@@ -114,6 +116,7 @@ export default function TheaterCard({
     <div
       className={`theater-card${isSelected ? ' theater-card-selected' : ''}`}
       data-theater-id={theater.id}
+      style={{ '--i': index } as React.CSSProperties}
       onClick={onSelect}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}

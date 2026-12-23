@@ -9,6 +9,7 @@ import TheaterList from './components/TheaterList'
 import MapView from './components/MapView'
 import FilterChips from './components/FilterChips'
 import { toDateKey } from './utils/date'
+import { useIntro } from './utils/useIntro'
 import './App.css'
 
 const theaters = theatersData as Theater[]
@@ -27,6 +28,7 @@ function loadFavourites(): Set<string> {
 
 export default function App() {
   const { coords, status, requestLocation } = useUserLocation()
+  const { intro, start } = useIntro()
 
   const sortedTheaters = useMemo<Theater[]>(() => {
     return theaters
@@ -114,6 +116,7 @@ export default function App() {
           onHover={setHoveredTheaterId}
           favourites={favourites}
           onToggleFavourite={toggleFavourite}
+          intro={intro}
           selectedDate={selectedDate}
           onSelectDate={(date) => {
             setSelectedDate(date)
@@ -156,6 +159,8 @@ export default function App() {
             hoveredTheaterId={hoveredTheaterId}
             onSelectTheater={selectTheater}
             userCoords={status === 'granted' ? coords : null}
+            intro={intro}
+            onReady={start}
           />
         </div>
       </main>
