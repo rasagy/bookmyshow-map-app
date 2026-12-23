@@ -14,6 +14,17 @@ import './App.css'
 const theaters = theatersData as Theater[]
 const places = placesData as Place[]
 
+const FAVOURITES_KEY = 'bms-map-favourites'
+
+// Storage can be blocked or hold junk, and favourites aren't worth failing over
+function loadFavourites(): Set<string> {
+  try {
+    return new Set<string>(JSON.parse(localStorage.getItem(FAVOURITES_KEY) ?? '[]'))
+  } catch {
+    return new Set()
+  }
+}
+
 export default function App() {
   const { coords, status, requestLocation } = useUserLocation()
 
@@ -25,12 +36,30 @@ export default function App() {
 
   const [selectedTheaterId, setSelectedTheaterId] = useState<string | null>(null)
   const [selectedShow, setSelectedShow] = useState<SelectedShow | null>(null)
+  const [favourites, setFavourites] = useState(loadFavourites)
   const [activeFilters, setActiveFilters] = useState<Set<PlaceType>>(
     new Set(['restaurant', 'cafe', 'parking']),
   )
   const [expanded, setExpanded] = useState(false)
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()))
   const [hoveredTheaterId, setHoveredTheaterId] = useState<string | null>(null)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(FAVOURITES_KEY, JSON.stringify([...favourites]))
+    } catch {
+      // Favourites then last only until the page is closed
+    }
+  }, [favourites])
+
+  const toggleFavourite = (id: string) => {
+    setFavourites((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
 
   // A chosen showtime belongs to one theater, so changing theater clears it.
   // Only uses setters: MapView keeps the first onSelectTheater it was given.
@@ -83,6 +112,8 @@ export default function App() {
           theaters={sortedTheaters}
           selectedId={selectedTheaterId}
           onHover={setHoveredTheaterId}
+          favourites={favourites}
+          onToggleFavourite={toggleFavourite}
           selectedDate={selectedDate}
           onSelectDate={(date) => {
             setSelectedDate(date)

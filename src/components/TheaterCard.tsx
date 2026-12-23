@@ -69,6 +69,8 @@ export default function TheaterCard({
   isSelected,
   onSelect,
   onHover,
+  isFavorite,
+  onToggleFavorite,
   selectedTime,
   onToggleShow,
 }: {
@@ -77,10 +79,13 @@ export default function TheaterCard({
   isSelected: boolean
   onSelect: () => void
   onHover: (isOver: boolean) => void
+  isFavorite: boolean
+  onToggleFavorite: () => void
   selectedTime: string | null
   onToggleShow: (time: string) => void
 }) {
-  const [isFavorite, setIsFavorite] = useState(false)
+  // Set only by a click, so saved favourites don't animate on load
+  const [justAdded, setJustAdded] = useState(false)
 
   // Kept while the details fold away, so the text doesn't go blank
   const [shownTime, setShownTime] = useState(selectedTime)
@@ -91,7 +96,8 @@ export default function TheaterCard({
 
   function handleFavorite(event: React.MouseEvent) {
     event.stopPropagation()
-    setIsFavorite((prev) => !prev)
+    setJustAdded(!isFavorite)
+    onToggleFavorite()
   }
 
   function handleShow(event: React.MouseEvent, time: string) {
@@ -143,19 +149,14 @@ export default function TheaterCard({
 
         <button
           type="button"
-          className={`favorite-btn${isFavorite ? ' favorite-btn-active' : ''}`}
+          className={`favorite-btn${isFavorite ? ' favorite-btn-active' : ''}${
+            justAdded ? ' favorite-btn-pop' : ''
+          }`}
           onClick={handleFavorite}
           aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
           aria-pressed={isFavorite}
         >
-          <svg viewBox="0 0 24 24" width="16" height="16">
-            <path
-              d="M12 20.5s-7.5-4.6-10-9.2C.5 8.1 2.1 4.8 5.3 4.1c2-.4 4 .5 5 2.2 1-1.7 3-2.6 5-2.2 3.2.7 4.8 4 3.3 7.2-2.5 4.6-10 9.2-10 9.2z"
-              fill={isFavorite ? 'currentColor' : 'none'}
-              stroke="currentColor"
-              strokeWidth="1.6"
-            />
-          </svg>
+          <MakiIcon name="heart" />
         </button>
       </div>
 

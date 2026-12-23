@@ -16,6 +16,8 @@ export default function TheaterList({
   onToggleShow,
   onSelect,
   onHover,
+  favourites,
+  onToggleFavourite,
   expanded,
   setExpanded,
   locationStatus,
@@ -29,6 +31,8 @@ export default function TheaterList({
   onToggleShow: (theaterId: string, time: string) => void
   onSelect: (id: string) => void
   onHover: (id: string | null) => void
+  favourites: Set<string>
+  onToggleFavourite: (id: string) => void
   expanded: boolean
   setExpanded: (next: boolean) => void
   locationStatus: LocationStatus
@@ -94,6 +98,8 @@ export default function TheaterList({
             onHover={(isOver) => onHover(isOver ? t.id : null)}
             isSelected={t.id === selectedId}
             onSelect={() => onSelect(t.id)}
+            isFavorite={favourites.has(t.id)}
+            onToggleFavorite={() => onToggleFavourite(t.id)}
             selectedTime={selectedShow?.theaterId === t.id ? selectedShow.time : null}
             onToggleShow={(time) => onToggleShow(t.id, time)}
           />
