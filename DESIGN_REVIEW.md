@@ -107,9 +107,9 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 **Files:** `src/data/theaters.json`, `src/data/places.json`
 
 - Delete theater `t8`. Rename `t1` to `PVR: Nexus (Formerly Forum), Koramangala`.
-- Replace all of `places.json` with **Appendix A**. It covers every theater, with places spread across the 1 km around it so the pins don't overlap and appear at different moments as the ring spreads (Task 3).
+- Replace all of `places.json` with **Appendix A**. It has 50 places: 3 restaurants, 3 cafes and at least 1 parking spot for every theater, spread across the 1 km around it so the pins don't overlap each other or the theater's label, and appear at different moments as the ring spreads (Task 3).
 
-**Check:** the list shows 7 theaters. Click each one: every theater shows at least 3 place pins.
+**Check:** the list shows 7 theaters. Click each one: every theater shows at least 7 place pins (Phoenix Marketcity has 8). Pins may bunch up until Task 3 is done.
 
 ### Task 3. Rebuild the map: markers, tilt and walking ring
 **Files:** `package.json`, new `src/icons.ts`, new `src/components/MakiIcon.tsx`, new `src/utils/useIntro.ts`, `src/utils/geolocation.ts`, `src/components/MapView.tsx`, `src/components/MapView.css`, `src/App.tsx`
@@ -247,7 +247,7 @@ clip-path: polygon(0 8%,12% 0,24% 8%,36% 0,50% 8%,64% 0,76% 8%,88% 0,100% 8%,100
 - Keep `selectedShow: { theaterId: string; time: string } | null` in `App.tsx`. Clicking a showtime selects its theater and stores the show; clicking it again clears the show. Changing theater or date also clears it.
 - Selected showtime: filled with its status colour and `--bms-ink` text.
 - When the selected card has a selected show, show a line below the times: `Ends around 7:18 PM`, 12px ink. Compute it from the start time plus the runtime parsed from `movie.duration`, wrapping past midnight.
-- Below that, show a `Before or after` row listing that theater's nearest food, cafe and parking: icon (`<MakiIcon name={place.type} />` in the category colour), name, `7 min`. One row each, 12px. This ignores the filter chips.
+- Below that, show a `Before or after` row listing that theater's single nearest food, cafe and parking place: icon (`<MakiIcon name={place.type} />` in the category colour), name, `7 min`. One row each, 12px. This ignores the filter chips.
 - Put the end time and the `Before or after` rows together in one block that unfolds when a showtime is chosen and folds when it is cleared. It stays closed until then, even on the selected card:
 
 ```tsx
@@ -364,7 +364,7 @@ useEffect(() => {
 - Replace the dot with `<MakiIcon name={opt.key} />`. It inherits the chip's text colour.
 - On: background in the category colour, white text and icon, no border. Off: white, grey text and icon, `--bms-border`.
 - 36px high, `500 13px`. Active: `scale(0.96)`.
-- Add a count, for example `Food 2`, for the selected theater regardless of filters.
+- Add a count, for example `Food 3`, for the selected theater regardless of filters.
 
 **Check:** you can tell on from off at a glance. Toggling Food adds or removes only the orange pins, and the counts match the map.
 
@@ -452,33 +452,62 @@ All the appendix code was run in a test copy of this app on desktop and mobile, 
 
 ```json
 [
-  { "id": "p1", "theaterId": "t1", "name": "Truffles", "type": "restaurant", "lat": 12.9363, "lng": 77.6149, "rating": 4.4 },
-  { "id": "p2", "theaterId": "t1", "name": "Third Wave Coffee", "type": "cafe", "lat": 12.9301, "lng": 77.6139, "rating": 4.2 },
-  { "id": "p3", "theaterId": "t1", "name": "Nexus Mall Parking", "type": "parking", "lat": 12.9332, "lng": 77.6073, "rating": 3.9 },
-  { "id": "p4", "theaterId": "t1", "name": "Meghana Foods", "type": "restaurant", "lat": 12.9411, "lng": 77.6086, "rating": 4.3 },
-  { "id": "p5", "theaterId": "t3", "name": "Empire Restaurant", "type": "restaurant", "lat": 12.9731, "lng": 77.6104, "rating": 4.1 },
-  { "id": "p6", "theaterId": "t3", "name": "Starbucks MG Road", "type": "cafe", "lat": 12.9671, "lng": 77.6090, "rating": 4.3 },
-  { "id": "p7", "theaterId": "t3", "name": "Garuda Mall Parking", "type": "parking", "lat": 12.9706, "lng": 77.6027, "rating": 3.8 },
-  { "id": "p8", "theaterId": "t3", "name": "Nagarjuna", "type": "restaurant", "lat": 12.9783, "lng": 77.6045, "rating": 4.2 },
-  { "id": "p9", "theaterId": "t4", "name": "Chili's", "type": "restaurant", "lat": 12.9990, "lng": 77.6989, "rating": 4.0 },
-  { "id": "p10", "theaterId": "t4", "name": "Cafe Coffee Day", "type": "cafe", "lat": 12.9924, "lng": 77.6989, "rating": 3.9 },
-  { "id": "p11", "theaterId": "t4", "name": "Phoenix Marketcity Parking", "type": "parking", "lat": 12.9945, "lng": 77.6914, "rating": 4.0 },
-  { "id": "p12", "theaterId": "t4", "name": "Punjab Grill", "type": "restaurant", "lat": 13.0029, "lng": 77.6916, "rating": 4.4 },
-  { "id": "p13", "theaterId": "t4", "name": "Costa Coffee", "type": "cafe", "lat": 12.9955, "lng": 77.7037, "rating": 4.1 },
-  { "id": "p14", "theaterId": "t4", "name": "Open Parking Lot 2", "type": "parking", "lat": 12.9891, "lng": 77.6931, "rating": 3.7 },
-  { "id": "p15", "theaterId": "t2", "name": "Rasovara", "type": "restaurant", "lat": 13.0135, "lng": 77.5586, "rating": 4.3 },
-  { "id": "p16", "theaterId": "t2", "name": "Orion Lakeside Cafe", "type": "cafe", "lat": 13.0068, "lng": 77.5590, "rating": 4.2 },
-  { "id": "p17", "theaterId": "t2", "name": "Orion Mall Parking", "type": "parking", "lat": 13.0084, "lng": 77.5513, "rating": 4.0 },
-  { "id": "p18", "theaterId": "t2", "name": "Rajajinagar Dosa House", "type": "restaurant", "lat": 13.0169, "lng": 77.5509, "rating": 4.4 },
-  { "id": "p19", "theaterId": "t5", "name": "Bannerghatta Biryani", "type": "restaurant", "lat": 12.9008, "lng": 77.5988, "rating": 4.1 },
-  { "id": "p20", "theaterId": "t5", "name": "Hulimavu Coffee Bar", "type": "cafe", "lat": 12.8950, "lng": 77.5970, "rating": 4.0 },
-  { "id": "p21", "theaterId": "t5", "name": "Meenakshi Mall Parking", "type": "parking", "lat": 12.8989, "lng": 77.5911, "rating": 3.9 },
-  { "id": "p22", "theaterId": "t6", "name": "JP Nagar Thali House", "type": "restaurant", "lat": 12.9103, "lng": 77.6040, "rating": 4.3 },
-  { "id": "p23", "theaterId": "t6", "name": "Vega City Coffee Bar", "type": "cafe", "lat": 12.9037, "lng": 77.6035, "rating": 4.1 },
-  { "id": "p24", "theaterId": "t6", "name": "Vega City Parking", "type": "parking", "lat": 12.9063, "lng": 77.5963, "rating": 4.0 },
-  { "id": "p25", "theaterId": "t7", "name": "Malleshwaram Tiffin Room", "type": "restaurant", "lat": 13.0108, "lng": 77.5747, "rating": 4.5 },
-  { "id": "p26", "theaterId": "t7", "name": "Sampige Filter Coffee", "type": "cafe", "lat": 13.0051, "lng": 77.5726, "rating": 4.4 },
-  { "id": "p27", "theaterId": "t7", "name": "Mantri Square Parking", "type": "parking", "lat": 13.0094, "lng": 77.5670, "rating": 3.8 }
+  { "id": "p1", "theaterId": "t1", "name": "Truffles", "type": "restaurant", "lat": 12.9334, "lng": 77.6151, "rating": 4.4 },
+  { "id": "p2", "theaterId": "t1", "name": "Third Wave Coffee", "type": "cafe", "lat": 12.9305, "lng": 77.6110, "rating": 4.2 },
+  { "id": "p3", "theaterId": "t1", "name": "Nexus Mall Parking", "type": "parking", "lat": 12.9333, "lng": 77.6075, "rating": 3.9 },
+  { "id": "p4", "theaterId": "t1", "name": "Hosur Road Roasters", "type": "cafe", "lat": 12.9403, "lng": 77.6165, "rating": 4.4 },
+  { "id": "p5", "theaterId": "t1", "name": "Meghana Foods", "type": "restaurant", "lat": 12.9276, "lng": 77.6154, "rating": 4.3 },
+  { "id": "p6", "theaterId": "t1", "name": "Koramangala Social Kitchen", "type": "restaurant", "lat": 12.9286, "lng": 77.6066, "rating": 4.1 },
+  { "id": "p7", "theaterId": "t1", "name": "The Reading Room Cafe", "type": "cafe", "lat": 12.9414, "lng": 77.6101, "rating": 4.0 },
+
+  { "id": "p8", "theaterId": "t2", "name": "Rasovara", "type": "restaurant", "lat": 13.0103, "lng": 77.5594, "rating": 4.3 },
+  { "id": "p9", "theaterId": "t2", "name": "Orion Lakeside Cafe", "type": "cafe", "lat": 13.0066, "lng": 77.5564, "rating": 4.2 },
+  { "id": "p10", "theaterId": "t2", "name": "Orion Mall Parking", "type": "parking", "lat": 13.0089, "lng": 77.5514, "rating": 4.0 },
+  { "id": "p11", "theaterId": "t2", "name": "West of Chord Coffee", "type": "cafe", "lat": 13.0175, "lng": 77.5579, "rating": 4.3 },
+  { "id": "p12", "theaterId": "t2", "name": "Rajajinagar Dosa House", "type": "restaurant", "lat": 13.0059, "lng": 77.5612, "rating": 4.4 },
+  { "id": "p13", "theaterId": "t2", "name": "Lakeside Grill", "type": "restaurant", "lat": 13.0040, "lng": 77.5514, "rating": 4.1 },
+  { "id": "p14", "theaterId": "t2", "name": "Brigade Bakehouse", "type": "cafe", "lat": 13.0171, "lng": 77.5515, "rating": 4.0 },
+
+  { "id": "p15", "theaterId": "t3", "name": "Empire Restaurant", "type": "restaurant", "lat": 12.9690, "lng": 77.6103, "rating": 4.1 },
+  { "id": "p16", "theaterId": "t3", "name": "Starbucks MG Road", "type": "cafe", "lat": 12.9678, "lng": 77.6057, "rating": 4.3 },
+  { "id": "p17", "theaterId": "t3", "name": "Garuda Mall Parking", "type": "parking", "lat": 12.9711, "lng": 77.6029, "rating": 3.8 },
+  { "id": "p18", "theaterId": "t3", "name": "Church Street Coffee House", "type": "cafe", "lat": 12.9764, "lng": 77.6128, "rating": 4.5 },
+  { "id": "p19", "theaterId": "t3", "name": "Nagarjuna", "type": "restaurant", "lat": 12.9642, "lng": 77.6095, "rating": 4.2 },
+  { "id": "p20", "theaterId": "t3", "name": "Residency Road Tandoor", "type": "restaurant", "lat": 12.9667, "lng": 77.6011, "rating": 4.0 },
+  { "id": "p21", "theaterId": "t3", "name": "Brigade Road Bakes", "type": "cafe", "lat": 12.9786, "lng": 77.6068, "rating": 4.1 },
+
+  { "id": "p22", "theaterId": "t4", "name": "Chili's", "type": "restaurant", "lat": 12.9957, "lng": 77.6994, "rating": 4.0 },
+  { "id": "p23", "theaterId": "t4", "name": "Cafe Coffee Day", "type": "cafe", "lat": 12.9924, "lng": 77.6961, "rating": 3.9 },
+  { "id": "p24", "theaterId": "t4", "name": "Phoenix Marketcity Parking", "type": "parking", "lat": 12.9951, "lng": 77.6915, "rating": 4.0 },
+  { "id": "p25", "theaterId": "t4", "name": "Costa Coffee", "type": "cafe", "lat": 13.0030, "lng": 77.6988, "rating": 4.1 },
+  { "id": "p26", "theaterId": "t4", "name": "Punjab Grill", "type": "restaurant", "lat": 12.9903, "lng": 77.6996, "rating": 4.4 },
+  { "id": "p27", "theaterId": "t4", "name": "Whitefield Curry Kitchen", "type": "restaurant", "lat": 12.9903, "lng": 77.6909, "rating": 4.2 },
+  { "id": "p28", "theaterId": "t4", "name": "Mahadevapura Brew Bar", "type": "cafe", "lat": 13.0032, "lng": 77.6924, "rating": 4.3 },
+  { "id": "p29", "theaterId": "t4", "name": "Open Parking Lot 2", "type": "parking", "lat": 12.9977, "lng": 77.7033, "rating": 3.7 },
+
+  { "id": "p30", "theaterId": "t5", "name": "Bannerghatta Biryani", "type": "restaurant", "lat": 12.8978, "lng": 77.5999, "rating": 4.1 },
+  { "id": "p31", "theaterId": "t5", "name": "Hulimavu Coffee Bar", "type": "cafe", "lat": 12.8957, "lng": 77.5952, "rating": 4.0 },
+  { "id": "p32", "theaterId": "t5", "name": "Meenakshi Mall Parking", "type": "parking", "lat": 12.8978, "lng": 77.5910, "rating": 3.9 },
+  { "id": "p33", "theaterId": "t5", "name": "Two Cups Cafe", "type": "cafe", "lat": 12.9057, "lng": 77.5995, "rating": 4.2 },
+  { "id": "p34", "theaterId": "t5", "name": "Arekere Andhra Meals", "type": "restaurant", "lat": 12.8933, "lng": 77.5998, "rating": 4.3 },
+  { "id": "p35", "theaterId": "t5", "name": "Hulimavu Noodle House", "type": "restaurant", "lat": 12.8929, "lng": 77.5908, "rating": 3.9 },
+  { "id": "p36", "theaterId": "t5", "name": "Lakeview Bakery Cafe", "type": "cafe", "lat": 12.9062, "lng": 77.5932, "rating": 4.4 },
+
+  { "id": "p37", "theaterId": "t6", "name": "JP Nagar Thali House", "type": "restaurant", "lat": 12.9080, "lng": 77.6045, "rating": 4.3 },
+  { "id": "p38", "theaterId": "t6", "name": "Vega City Coffee Bar", "type": "cafe", "lat": 12.9040, "lng": 77.6013, "rating": 4.1 },
+  { "id": "p39", "theaterId": "t6", "name": "Vega City Parking", "type": "parking", "lat": 12.9058, "lng": 77.5970, "rating": 4.0 },
+  { "id": "p40", "theaterId": "t6", "name": "Corner Table Cafe", "type": "cafe", "lat": 12.9156, "lng": 77.6024, "rating": 4.4 },
+  { "id": "p41", "theaterId": "t6", "name": "Ring Road Kebabs", "type": "restaurant", "lat": 12.9029, "lng": 77.6059, "rating": 4.0 },
+  { "id": "p42", "theaterId": "t6", "name": "Dollars Colony Diner", "type": "restaurant", "lat": 12.9010, "lng": 77.5975, "rating": 4.2 },
+  { "id": "p43", "theaterId": "t6", "name": "South End Espresso", "type": "cafe", "lat": 12.9138, "lng": 77.5960, "rating": 4.2 },
+
+  { "id": "p44", "theaterId": "t7", "name": "Malleshwaram Tiffin Room", "type": "restaurant", "lat": 13.0077, "lng": 77.5748, "rating": 4.5 },
+  { "id": "p45", "theaterId": "t7", "name": "Sampige Filter Coffee", "type": "cafe", "lat": 13.0054, "lng": 77.5704, "rating": 4.4 },
+  { "id": "p46", "theaterId": "t7", "name": "Mantri Square Parking", "type": "parking", "lat": 13.0089, "lng": 77.5674, "rating": 3.8 },
+  { "id": "p47", "theaterId": "t7", "name": "Temple Street Cafe", "type": "cafe", "lat": 13.0151, "lng": 77.5763, "rating": 4.1 },
+  { "id": "p48", "theaterId": "t7", "name": "Margosa Road Meals", "type": "restaurant", "lat": 13.0029, "lng": 77.5746, "rating": 4.2 },
+  { "id": "p49", "theaterId": "t7", "name": "Eighth Cross Chaat", "type": "restaurant", "lat": 13.0050, "lng": 77.5647, "rating": 4.3 },
+  { "id": "p50", "theaterId": "t7", "name": "Old Library Coffee", "type": "cafe", "lat": 13.0166, "lng": 77.5702, "rating": 4.3 }
 ]
 ```
 
