@@ -34,7 +34,13 @@ export default function TheaterList({
       <DateStrip selected={selectedDate} onSelect={onSelectDate} />
 
       <div className="theater-list-heading">
-        <h2>Theaters near you</h2>
+        <div className="heading-row">
+          <h2>Theaters near you</h2>
+          <div className="showtime-legend">
+            <span className="legend-available">AVAILABLE</span>
+            <span className="legend-filling">FAST FILLING</span>
+          </div>
+        </div>
         <LocationNote status={locationStatus} onRequestLocation={onRequestLocation} />
       </div>
 

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { Theater } from '../types'
-import movie from '../data/movie.json'
 import './TheaterCard.css'
 
 function splitChainName(name: string): { chain: string; rest: string } {
@@ -17,9 +16,13 @@ function chainInitials(chain: string): string {
   return (letters.slice(0, 4) || chain.slice(0, 2)).toUpperCase()
 }
 
-const languageTag = movie.language.split(',')[0].trim().slice(0, 3).toUpperCase()
-
 type BookingStatus = 'available' | 'filling' | 'soldout'
+
+const STATUS_LABELS: Record<BookingStatus, string> = {
+  available: 'available',
+  filling: 'filling fast',
+  soldout: 'sold out',
+}
 
 function bookingStatus(key: string): BookingStatus {
   let hash = 0
@@ -113,10 +116,15 @@ export default function TheaterCard({
         {theater.showtimes.map((t) => {
           const status = bookingStatus(`${theater.id}-${selectedDate}-${t}`)
           return (
-            <span key={t} className={`showtime-pill showtime-${status}`}>
-              <span className="showtime-time">{t}</span>
-              <span className="showtime-lang">{languageTag}</span>
-            </span>
+            <button
+              key={t}
+              type="button"
+              className={`showtime-pill showtime-${status}`}
+              disabled={status === 'soldout'}
+              aria-label={`${t}, ${STATUS_LABELS[status]}`}
+            >
+              {t}
+            </button>
           )
         })}
       </div>

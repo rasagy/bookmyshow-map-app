@@ -118,58 +118,48 @@
 }
 
 .theater-showtimes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   margin-top: 10px;
 }
 
 .showtime-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--status);
+  border-left-width: 4px;
+  border-radius: 3px;
+  background: var(--bms-bg);
+  color: var(--bms-grey);
   font-size: 12px;
   font-weight: 500;
-  color: var(--bms-ink);
-  border: 1px solid var(--bms-border);
-  border-left-width: 4px;
-  border-radius: 2px;
-  padding: 4px 6px 4px 7px;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .showtime-available {
-  border-color: var(--bms-green);
-  border-left-color: var(--bms-green);
+  --status: var(--bms-green);
 }
 
 .showtime-filling {
-  border-color: var(--bms-amber);
-  border-left-color: var(--bms-amber);
+  --status: var(--bms-amber);
 }
 
 .showtime-soldout {
-  border-color: var(--bms-red);
-  border-left-color: var(--bms-red);
+  --status: var(--bms-border);
+  text-decoration: line-through;
 }
 
-.showtime-lang {
-  font-size: 9px;
-  font-weight: 700;
-  border-radius: 4px;
-  padding: 1px 4px;
+.showtime-pill:disabled {
+  cursor: default;
 }
 
-.showtime-available .showtime-lang {
-  color: var(--bms-green-dark);
-  background: var(--bms-green-soft);
+.showtime-pill:enabled:hover {
+  background: color-mix(in srgb, var(--status) 10%, white);
 }
 
-.showtime-filling .showtime-lang {
-  color: var(--bms-amber-dark);
-  background: var(--bms-amber-soft);
-}
-
-.showtime-soldout .showtime-lang {
-  color: var(--bms-red-dark);
-  background: var(--bms-red-soft);
+.showtime-pill:enabled:active {
+  transform: scale(0.97);
 }
