@@ -2,75 +2,101 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 10px 16px;
+  height: 64px;
+  padding: 0 16px;
   background: var(--bms-bg);
   border-bottom: 1px solid var(--bms-border);
-  box-shadow: var(--bms-shadow);
   position: relative;
   z-index: 20;
   flex-shrink: 0;
 }
 
 .brand {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  font: 500 22px/1 var(--bms-font);
+  color: var(--bms-ink);
+  letter-spacing: -0.5px;
   white-space: nowrap;
 }
 
-.brand-book,
-.brand-show {
-  color: var(--bms-red);
-}
-
-.brand-my {
-  color: var(--bms-ink);
+.brand-ticket {
+  padding: 4px 5px 5px;
+  margin: 0 2px;
+  background: var(--bms-red);
+  color: #fff;
+  font-style: normal;
+  transform: rotate(-8deg);
+  clip-path: polygon(0 8%,12% 0,24% 8%,36% 0,50% 8%,64% 0,76% 8%,88% 0,100% 8%,100% 92%,88% 100%,76% 92%,64% 100%,50% 92%,36% 100%,24% 92%,12% 100%,0 92%);
 }
 
 .movie-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
   border-left: 1px solid var(--bms-border);
   padding-left: 16px;
 }
 
 .movie-meta h1 {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 500;
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.movie-sub {
-  font-size: 12px;
-  color: var(--bms-grey);
+.movie-pills {
   display: flex;
-  align-items: center;
   gap: 6px;
-  margin-top: 2px;
-  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   white-space: nowrap;
 }
 
-.movie-sub .rating {
-  color: #1a7a3c;
-  font-weight: 700;
+.movie-pills li {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--bms-grey);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--bms-grey);
 }
 
-.movie-sub .dot {
-  color: var(--bms-grey-light);
+.movie-line {
+  display: none;
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--bms-grey);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.movie-sub .cert {
-  border: 1px solid var(--bms-grey-light);
-  border-radius: 4px;
-  padding: 0 4px;
-  font-size: 10px;
-}
+@media (max-width: 899px) {
+  .app-header {
+    height: 56px;
+  }
 
-@media (max-width: 599px) {
-  .movie-sub span:nth-child(n + 5) {
+  .movie-meta {
+    display: block;
+  }
+
+  .movie-meta h1 {
+    font-size: 16px;
+  }
+
+  .movie-language,
+  .movie-pills {
     display: none;
+  }
+
+  .movie-line {
+    display: block;
   }
 }
