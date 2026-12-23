@@ -8,12 +8,19 @@ A BookMyShow "redesign concept" prototype: adds a **map view** to the theater-se
 
 Because this uses BookMyShow's real brand styling but is not affiliated with them, the `ConceptBadge` component (a small "Concept prototype · not affiliated with BookMyShow" badge) must stay visible on every screen — don't remove it.
 
+## Planned redesign
+
+[DESIGN_REVIEW.md](DESIGN_REVIEW.md) is the current work plan: 15 ordered tasks, each with exact values and a check, plus ready-to-use code in its appendices. Where it conflicts with this file or `DESIGN_DECISIONS.md`, follow `DESIGN_REVIEW.md`, except that `ConceptBadge` must always stay visible.
+
+The rest of this file describes the app **as it is now**. Task 15 updates it once the redesign is done.
+
 ## Tech stack
 
 - **Vite + React + TypeScript** — no router, no state library; everything lives in one `App.tsx` with local `useState`/`useMemo`
 - **MapLibre GL JS** (`maplibre-gl`) — map rendering, imported directly (no React wrapper library)
 - **OpenFreeMap** — free vector tiles, no API key. Style URL is set in `MapView.tsx` (`MAP_STYLE` constant). Currently `positron` (light/minimal). Other options tried: `liberty`, `bright` (more detailed/labeled, warmer colors) — see git history for how to swap and compare styles locally.
 - **Plain CSS** — one `.css` file per component, plus `src/styles/theme.css` for shared variables (colors, radius, shadows, font stack). No CSS-in-JS, no Tailwind.
+- **Icons** — use [Maki](https://labs.mapbox.com/maki-icons/) (`@mapbox/maki`, CC0) for all new icons; no hand-drawn SVGs or emoji. It gets installed in Task 3 of `DESIGN_REVIEW.md`; until then the code still has the old emoji and inline SVGs.
 - **GitHub Pages + GitHub Actions** — static hosting, auto-deploys on push to `main` (see `.github/workflows/deploy.yml`)
 
 ## Project structure
@@ -41,6 +48,10 @@ src/
   utils/
     geolocation.ts          # haversineKm() distance calc + useUserLocation() hook (handles permission/fallback)
 ```
+
+## Known gotcha: styling map markers
+
+MapLibre positions markers by writing an inline `transform` on the marker element, which overrides any `transform` set on that element in CSS. Put rotation, scale and transitions on a **child** element instead. The current `.map-pin` breaks this rule, which is why the pins look wrong (fixed by Task 3).
 
 ## Data flow (how a click propagates)
 
@@ -76,6 +87,7 @@ Also note `vite.config.ts` has `worker: { format: 'es' }` and `optimizeDeps: { e
 ```bash
 npm run dev      # local dev server (Vite base path is /bookmyshow-map-app/, matches GitHub Pages)
 npm run build    # tsc -b && vite build -> dist/
+npm run lint     # oxlint (two existing set-state-in-effect warnings are expected)
 npm run preview  # preview the production build locally
 ```
 
