@@ -10,9 +10,9 @@ Because this uses BookMyShow's real brand styling but is not affiliated with the
 
 ## Planned redesign
 
-[DESIGN_REVIEW.md](DESIGN_REVIEW.md) is the current work plan: 15 ordered tasks, each with exact values and a check, plus ready-to-use code in its appendices. Where it conflicts with this file or `DESIGN_DECISIONS.md`, follow `DESIGN_REVIEW.md`, except that `ConceptBadge` must always stay visible.
+[DESIGN_REVIEW.md](DESIGN_REVIEW.md) is the current work plan: 16 ordered tasks, each with exact values and a check, plus ready-to-use code in its appendices. Where it conflicts with this file or `DESIGN_DECISIONS.md`, follow `DESIGN_REVIEW.md`, except that `ConceptBadge` must always stay visible.
 
-The rest of this file describes the app **as it is now**. Task 15 updates it once the redesign is done.
+The rest of this file describes the app **as it is now**. Task 16 updates it once the redesign is done.
 
 ## Tech stack
 

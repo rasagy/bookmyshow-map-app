@@ -101,12 +101,12 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 **Files:** `src/data/theaters.json`, `src/data/places.json`
 
 - Delete theater `t8`. Rename `t1` to `PVR: Nexus (Formerly Forum), Koramangala`.
-- Replace all of `places.json` with **Appendix A**. It covers every theater and spaces the pins so they don't overlap.
+- Replace all of `places.json` with **Appendix A**. It covers every theater, with places spread across the 1 km around it so the pins don't overlap and appear at different moments as the ring spreads (Task 3).
 
 **Check:** the list shows 7 theaters. Click each one: every theater shows at least 3 place pins.
 
-### Task 3. Rebuild the map markers and camera
-**Files:** `package.json`, new `src/icons.ts`, new `src/components/MakiIcon.tsx`, `src/utils/geolocation.ts`, `src/components/MapView.tsx`, `src/components/MapView.css`, `src/App.tsx`
+### Task 3. Rebuild the map: markers, tilt and walking ring
+**Files:** `package.json`, new `src/icons.ts`, new `src/components/MakiIcon.tsx`, new `src/utils/useIntro.ts`, `src/utils/geolocation.ts`, `src/components/MapView.tsx`, `src/components/MapView.css`, `src/App.tsx`
 
 - Run `npm i @mapbox/maki`, then create `src/icons.ts` and `src/components/MakiIcon.tsx` from **Appendix B**. Maki icons are solid shapes on a 15px grid: colour them with `fill`, not `stroke`, and show them at 15px so they stay sharp.
 - Add to `theme.css`:
@@ -117,6 +117,7 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 ```
 
 - Append `walkMinutes` from **Appendix C** to `geolocation.ts`.
+- Create `src/utils/useIntro.ts` from **Appendix G**. `MapView` only needs its type for now; Task 15 puts it to use.
 - Replace `MapView.tsx` with **Appendix D** and `MapView.css` with **Appendix E**.
 - In `App.tsx`:
   - Delete the `useEffect` that auto-selects the closest theater, and its unused import. The app now opens on the whole city with nothing selected.
@@ -125,11 +126,23 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
   - Render `<FilterChips>` only when `selectedTheaterId` is set.
 - Fixes F1, F2 and F8.
 
+**How it should behave** (Appendices D and E already do all of this; don't change the timings):
+
+| Moment | What happens |
+|---|---|
+| Nothing selected | Flat view of the city, straight down. Theater pins only: no nearby places, no ring, no chips. |
+| Select a theater | The camera flies in and tilts over 1.1s: 45° on desktop, 30° on mobile. No 3D buildings. It frames the full 1 km around the theater. |
+| Camera lands | A soft red circle spreads from the theater to 1 km over 0.9s, fast then slowing. |
+| Ring passes a place | That place's pin pops in, so the nearest appear first. |
+| Toggle a filter | Pins appear or disappear straight away. The ring does not replay. |
+| Deselect, or pick another theater | The ring and place pins vanish at once and the camera moves on. Deselecting also flattens the tilt. |
+
 **Check:**
 - On load all 7 theaters are visible on the map. On desktop they are white labels such as "PVR ₹220"; on mobile, small circles.
-- Click a card: the map flies in, that label turns red and grows, and round icon pins appear one after another.
+- Click a card: the map flies in and tilts, and that label turns red and grows. Then the ring spreads and the round icon pins pop in, nearest first. The whole ring fits on screen at both sizes.
+- Click a second card while the map is still flying: only the second theater ends up with a ring and pins.
 - The place pins show Maki's fork and knife, cup and P in white, upright and centred.
-- Click a place pin: the popup reads like `Food · 3 min walk · ★ 4.4`, always with one decimal.
+- Click a place pin: the popup reads like `Food · 7 min walk · ★ 4.4`, always with one decimal.
 - With location denied, `document.querySelectorAll('.user-dot').length` is `0`.
 
 ### Task 4. Handle far-away users, and a way back to the overview
@@ -140,7 +153,7 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
   - granted: `Sorted by distance from you`
   - far: `You're outside Bengaluru. Distances are from the city centre.`
   - denied or unsupported: `Distances from city centre ·` then a button `Use my location`
-- When a theater is selected, show an `All theaters` button at the top right of the map: white, 36px high, radius 8px, `--bms-shadow`. It sets `selectedTheaterId` to `null`. Pressing Escape does the same.
+- When a theater is selected, show an `All theaters` button at the top right of the map: white, 36px high, radius 8px, `--bms-shadow`. It sets `selectedTheaterId` to `null`. Pressing Escape does the same. On mobile, put it at `top: 60px; right: 12px`, below the filter chips, because they don't fit side by side at 375px.
 
 **Check:** override the browser location to Mumbai (19.07, 72.87): the "outside Bengaluru" message appears and no distance is above 30 km. Select a theater, then press Escape: the map returns to all 7 theaters and the chips disappear.
 
@@ -212,7 +225,7 @@ clip-path: polygon(0 8%,12% 0,24% 8%,36% 0,50% 8%,64% 0,76% 8%,88% 0,100% 8%,100
 - Keep `selectedShow: { theaterId: string; time: string } | null` in `App.tsx`. Clicking a showtime selects its theater and stores the show; clicking it again clears the show. Changing theater or date also clears it.
 - Selected showtime: filled with its status colour and `--bms-ink` text.
 - When the selected card has a selected show, add a line below the times: `Ends around 7:18 PM`, 12px ink. Compute it from the start time plus the runtime parsed from `movie.duration`, wrapping past midnight.
-- Below that, on the selected card only, add a `Before or after` row listing that theater's nearest food, cafe and parking: icon (`<MakiIcon name={place.type} />` in the category colour), name, `3 min`. One row each, 12px. This ignores the filter chips.
+- Below that, on the selected card only, add a `Before or after` row listing that theater's nearest food, cafe and parking: icon (`<MakiIcon name={place.type} />` in the category colour), name, `7 min`. One row each, 12px. This ignores the filter chips.
 
 **Check:** selecting 5:00 PM shows `Ends around 7:18 PM`, and 9:45 PM shows `Ends around 12:03 AM`. Only one card is ever expanded, and its nearby rows match its map pins.
 
@@ -312,14 +325,43 @@ useEffect(() => {
 
 **Check:** the heart is symmetrical, animates once when added, survives a reload, and doesn't select the theater.
 
-### Task 15. Page details and docs
+### Task 15. Opening sequence
+**Files:** `App.tsx`, `TheaterList.tsx`, `TheaterCard.tsx`, `TheaterCard.css`
+
+The theater pins drop onto the map from nearest to farthest while the matching cards rise in the same order. It shows, before anyone clicks, that the list and the map are the same theaters. It plays once per page load, starts within about a second and lasts about a second.
+
+- In `App.tsx`, call `const { intro, start } = useIntro()`. Pass `intro={intro}` and `onReady={start}` to `MapView`, and `intro={intro}` to `TheaterList`. The map side is already in Appendices D and E.
+- In `TheaterList`, put `data-intro={intro}` on `.theater-list-scroll` and pass each card its `index`.
+- In `TheaterCard`, set `style={{ '--i': index } as React.CSSProperties}` on the root element.
+- Add to `TheaterCard.css`. The delay must stay identical to the pins' delay in `MapView.css`:
+
+```css
+[data-intro='pending'] .theater-card { opacity: 0; }
+[data-intro='playing'] .theater-card {
+  animation: card-in 0.42s var(--ease-out) backwards;
+  animation-delay: calc(120ms + var(--i) * 60ms);
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(16px); }
+}
+```
+
+- The header, date strip and sheet show immediately and don't animate. Don't replay the sequence when the date, filters, sorting or selection change.
+
+**Check:**
+- Reload: each card and its pin arrive together, nearest first.
+- In the Network panel, block `tiles.openfreemap.org` and reload: cards and pins still appear within about 2 seconds, even with no map behind them. Unblock it afterwards.
+- Change the date, then select and deselect a theater: the sequence does not replay.
+- With reduced motion on, reload and select a theater: cards, pins, ring and places all appear without animating.
+
+### Task 16. Page details and docs
 **Files:** `index.html`, `public/favicon.svg`, `public/icons.svg`, `CLAUDE.md`, `DESIGN_DECISIONS.md`
 
 - Replace the favicon with a red (`#f84464`) rounded square containing Maki's `marker` in white (copy the path from `node_modules/@mapbox/maki/icons/marker.svg`). Don't copy BookMyShow's logo.
 - Delete `public/icons.svg` if `grep -r "icons.svg" src index.html` finds nothing.
 - Add `<meta name="theme-color" content="#ffffff">` and a description that includes "Unofficial concept".
 - In `CLAUDE.md`, remove the "Planned redesign" section and the "until then" and "fixed by Task 3" notes.
-- Update `CLAUDE.md` for the new behaviour: Maki as the only icon source (its "new place category" steps should now point to `icons.ts`), no theater selected at load, the new files, 7 theaters, the drag sheet and the badge position. In `DESIGN_DECISIONS.md`, update the card section and note why `ENG`, the price chip and the red sold-out state were removed.
+- Update `CLAUDE.md` for the new behaviour: Maki as the only icon source (its "new place category" steps should now point to `icons.ts`), no theater selected at load, the new files, 7 theaters, the tilt and 1 km walking ring, the opening sequence, the drag sheet and the badge position. In `DESIGN_DECISIONS.md`, update the card section and note why `ENG`, the price chip and the red sold-out state were removed.
 
 **Check:** the tab icon is red. Run `npm run build`, confirm `ls dist/assets | grep worker` prints a file, then open `npm run preview` and see the map load.
 
@@ -331,11 +373,14 @@ useEffect(() => {
 - [ ] At 375×812: the same, using the sheet.
 - [ ] At 899px and 900px wide, the layout switches cleanly with no overlaps.
 - [ ] Keyboard only: every control is reachable with a visible focus ring.
+- [ ] Selecting a theater feels like one continuous move: fly, tilt, ring, pins.
 - [ ] With reduced motion on, nothing animates noticeably.
 - [ ] The concept badge is visible at all times.
 - [ ] Next to the reference screenshot, the wordmark, date tile, card and showtimes look like the same product.
 
 ## Deliberately left out
+
+3D buildings (building height data for Bengaluru is unreliable), a custom map palette, and a ticket-shaped card were considered and dropped. Don't add them.
 
 Search, sign-in, the category navigation, price and time filters, and seat booking. They're in the reference, but non-working controls would weaken a prototype about location.
 
@@ -343,39 +388,39 @@ Search, sign-in, the category navigation, price and time filters, and seat booki
 
 ## Appendices
 
-Appendices B, C, D and F were compiled against this repo's TypeScript config, and the marker styles and wordmark were previewed on the live map, as were the Maki icons. The complete set has **not** been run together in the app, so don't skip the checks.
+Appendices B to E and G were run in a test copy of this app on desktop and mobile, including the tilt, ring and opening sequence. Appendix F (the draggable sheet) was only compiled, and reduced motion wasn't tested, so don't skip those checks.
 
 ### Appendix A. `src/data/places.json`
 
 ```json
 [
-  { "id": "p1", "theaterId": "t1", "name": "Truffles", "type": "restaurant", "lat": 12.9334, "lng": 77.6103, "rating": 4.4 },
-  { "id": "p2", "theaterId": "t1", "name": "Third Wave Coffee", "type": "cafe", "lat": 12.9355, "lng": 77.6126, "rating": 4.2 },
-  { "id": "p3", "theaterId": "t1", "name": "Nexus Mall Parking", "type": "parking", "lat": 12.9356, "lng": 77.6104, "rating": 3.9 },
-  { "id": "p4", "theaterId": "t1", "name": "Meghana Foods", "type": "restaurant", "lat": 12.9329, "lng": 77.6124, "rating": 4.3 },
-  { "id": "p5", "theaterId": "t3", "name": "Empire Restaurant", "type": "restaurant", "lat": 12.9729, "lng": 77.6081, "rating": 4.1 },
-  { "id": "p6", "theaterId": "t3", "name": "Starbucks MG Road", "type": "cafe", "lat": 12.9750, "lng": 77.6066, "rating": 4.3 },
-  { "id": "p7", "theaterId": "t3", "name": "Garuda Mall Parking", "type": "parking", "lat": 12.9704, "lng": 77.6081, "rating": 3.8 },
-  { "id": "p8", "theaterId": "t3", "name": "Nagarjuna", "type": "restaurant", "lat": 12.9702, "lng": 77.6052, "rating": 4.2 },
-  { "id": "p9", "theaterId": "t4", "name": "Chili's", "type": "restaurant", "lat": 12.9979, "lng": 77.6965, "rating": 4.0 },
-  { "id": "p10", "theaterId": "t4", "name": "Cafe Coffee Day", "type": "cafe", "lat": 12.9955, "lng": 77.6943, "rating": 3.9 },
-  { "id": "p11", "theaterId": "t4", "name": "Phoenix Marketcity Parking", "type": "parking", "lat": 12.9954, "lng": 77.6968, "rating": 4.0 },
-  { "id": "p12", "theaterId": "t4", "name": "Punjab Grill", "type": "restaurant", "lat": 12.9966, "lng": 77.6975, "rating": 4.4 },
-  { "id": "p13", "theaterId": "t4", "name": "Costa Coffee", "type": "cafe", "lat": 12.9978, "lng": 77.6945, "rating": 4.1 },
-  { "id": "p14", "theaterId": "t4", "name": "Open Parking Lot 2", "type": "parking", "lat": 12.9966, "lng": 77.6934, "rating": 3.7 },
-  { "id": "p15", "theaterId": "t2", "name": "Rasovara", "type": "restaurant", "lat": 13.0119, "lng": 77.5566, "rating": 4.3 },
-  { "id": "p16", "theaterId": "t2", "name": "Orion Lakeside Cafe", "type": "cafe", "lat": 13.0097, "lng": 77.5567, "rating": 4.2 },
-  { "id": "p17", "theaterId": "t2", "name": "Orion Mall Parking", "type": "parking", "lat": 13.0118, "lng": 77.5541, "rating": 4.0 },
-  { "id": "p18", "theaterId": "t2", "name": "Rajajinagar Dosa House", "type": "restaurant", "lat": 13.0096, "lng": 77.5540, "rating": 4.4 },
-  { "id": "p19", "theaterId": "t5", "name": "Bannerghatta Biryani", "type": "restaurant", "lat": 12.9007, "lng": 77.5966, "rating": 4.1 },
-  { "id": "p20", "theaterId": "t5", "name": "Hulimavu Coffee Bar", "type": "cafe", "lat": 12.8985, "lng": 77.5965, "rating": 4.0 },
-  { "id": "p21", "theaterId": "t5", "name": "Meenakshi Mall Parking", "type": "parking", "lat": 12.9006, "lng": 77.5940, "rating": 3.9 },
-  { "id": "p22", "theaterId": "t6", "name": "JP Nagar Thali House", "type": "restaurant", "lat": 12.9092, "lng": 77.6019, "rating": 4.3 },
-  { "id": "p23", "theaterId": "t6", "name": "Vega City Coffee Bar", "type": "cafe", "lat": 12.9070, "lng": 77.6018, "rating": 4.1 },
-  { "id": "p24", "theaterId": "t6", "name": "Vega City Parking", "type": "parking", "lat": 12.9091, "lng": 77.5993, "rating": 4.0 },
-  { "id": "p25", "theaterId": "t7", "name": "Malleshwaram Tiffin Room", "type": "restaurant", "lat": 13.0109, "lng": 77.5725, "rating": 4.5 },
-  { "id": "p26", "theaterId": "t7", "name": "Sampige Filter Coffee", "type": "cafe", "lat": 13.0087, "lng": 77.5724, "rating": 4.4 },
-  { "id": "p27", "theaterId": "t7", "name": "Mantri Square Parking", "type": "parking", "lat": 13.0108, "lng": 77.5699, "rating": 3.8 }
+  { "id": "p1", "theaterId": "t1", "name": "Truffles", "type": "restaurant", "lat": 12.9363, "lng": 77.6149, "rating": 4.4 },
+  { "id": "p2", "theaterId": "t1", "name": "Third Wave Coffee", "type": "cafe", "lat": 12.9301, "lng": 77.6139, "rating": 4.2 },
+  { "id": "p3", "theaterId": "t1", "name": "Nexus Mall Parking", "type": "parking", "lat": 12.9332, "lng": 77.6073, "rating": 3.9 },
+  { "id": "p4", "theaterId": "t1", "name": "Meghana Foods", "type": "restaurant", "lat": 12.9411, "lng": 77.6086, "rating": 4.3 },
+  { "id": "p5", "theaterId": "t3", "name": "Empire Restaurant", "type": "restaurant", "lat": 12.9731, "lng": 77.6104, "rating": 4.1 },
+  { "id": "p6", "theaterId": "t3", "name": "Starbucks MG Road", "type": "cafe", "lat": 12.9671, "lng": 77.6090, "rating": 4.3 },
+  { "id": "p7", "theaterId": "t3", "name": "Garuda Mall Parking", "type": "parking", "lat": 12.9706, "lng": 77.6027, "rating": 3.8 },
+  { "id": "p8", "theaterId": "t3", "name": "Nagarjuna", "type": "restaurant", "lat": 12.9783, "lng": 77.6045, "rating": 4.2 },
+  { "id": "p9", "theaterId": "t4", "name": "Chili's", "type": "restaurant", "lat": 12.9990, "lng": 77.6989, "rating": 4.0 },
+  { "id": "p10", "theaterId": "t4", "name": "Cafe Coffee Day", "type": "cafe", "lat": 12.9924, "lng": 77.6989, "rating": 3.9 },
+  { "id": "p11", "theaterId": "t4", "name": "Phoenix Marketcity Parking", "type": "parking", "lat": 12.9945, "lng": 77.6914, "rating": 4.0 },
+  { "id": "p12", "theaterId": "t4", "name": "Punjab Grill", "type": "restaurant", "lat": 13.0029, "lng": 77.6916, "rating": 4.4 },
+  { "id": "p13", "theaterId": "t4", "name": "Costa Coffee", "type": "cafe", "lat": 12.9955, "lng": 77.7037, "rating": 4.1 },
+  { "id": "p14", "theaterId": "t4", "name": "Open Parking Lot 2", "type": "parking", "lat": 12.9891, "lng": 77.6931, "rating": 3.7 },
+  { "id": "p15", "theaterId": "t2", "name": "Rasovara", "type": "restaurant", "lat": 13.0135, "lng": 77.5586, "rating": 4.3 },
+  { "id": "p16", "theaterId": "t2", "name": "Orion Lakeside Cafe", "type": "cafe", "lat": 13.0068, "lng": 77.5590, "rating": 4.2 },
+  { "id": "p17", "theaterId": "t2", "name": "Orion Mall Parking", "type": "parking", "lat": 13.0084, "lng": 77.5513, "rating": 4.0 },
+  { "id": "p18", "theaterId": "t2", "name": "Rajajinagar Dosa House", "type": "restaurant", "lat": 13.0169, "lng": 77.5509, "rating": 4.4 },
+  { "id": "p19", "theaterId": "t5", "name": "Bannerghatta Biryani", "type": "restaurant", "lat": 12.9008, "lng": 77.5988, "rating": 4.1 },
+  { "id": "p20", "theaterId": "t5", "name": "Hulimavu Coffee Bar", "type": "cafe", "lat": 12.8950, "lng": 77.5970, "rating": 4.0 },
+  { "id": "p21", "theaterId": "t5", "name": "Meenakshi Mall Parking", "type": "parking", "lat": 12.8989, "lng": 77.5911, "rating": 3.9 },
+  { "id": "p22", "theaterId": "t6", "name": "JP Nagar Thali House", "type": "restaurant", "lat": 12.9103, "lng": 77.6040, "rating": 4.3 },
+  { "id": "p23", "theaterId": "t6", "name": "Vega City Coffee Bar", "type": "cafe", "lat": 12.9037, "lng": 77.6035, "rating": 4.1 },
+  { "id": "p24", "theaterId": "t6", "name": "Vega City Parking", "type": "parking", "lat": 12.9063, "lng": 77.5963, "rating": 4.0 },
+  { "id": "p25", "theaterId": "t7", "name": "Malleshwaram Tiffin Room", "type": "restaurant", "lat": 13.0108, "lng": 77.5747, "rating": 4.5 },
+  { "id": "p26", "theaterId": "t7", "name": "Sampige Filter Coffee", "type": "cafe", "lat": 13.0051, "lng": 77.5726, "rating": 4.4 },
+  { "id": "p27", "theaterId": "t7", "name": "Mantri Square Parking", "type": "parking", "lat": 13.0094, "lng": 77.5670, "rating": 3.8 }
 ]
 ```
 
@@ -436,10 +481,11 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 // so it gets dropped from the production build unless we import + register it explicitly.
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useEffect, useRef } from 'react'
+import type { IntroState } from '../utils/useIntro'
 import { MAKI } from '../icons'
 import type { Place, Theater } from '../types'
 import type { Coords } from '../utils/geolocation'
-import { BENGALURU_CENTER, walkMinutes } from '../utils/geolocation'
+import { BENGALURU_CENTER, haversineKm, walkMinutes } from '../utils/geolocation'
 import './MapView.css'
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl)
@@ -448,17 +494,34 @@ const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron'
 const MOBILE = '(max-width: 899px)'
 const SHEET_PEEK = 208 // keep in sync with --sheet-peek in theme.css
 
+const RING_KM = 1
+const RING_MS = 900
+const RING_SOURCE = 'walk-ring'
+
 const PLACE_LABELS: Record<Place['type'], string> = {
   restaurant: 'Food',
   cafe: 'Cafe',
   parking: 'Parking',
 }
 
+const easeOut = (t: number) => 1 - (1 - t) ** 3
+
+/** A circle on the ground as a polygon, so it tilts with the map. */
+function circle(center: Coords, km: number): Parameters<maplibregl.GeoJSONSource['setData']>[0] {
+  const dLat = km / 111.195
+  const dLng = dLat / Math.cos((center.lat * Math.PI) / 180)
+  const ring = Array.from({ length: 65 }, (_, i) => {
+    const a = (i / 64) * 2 * Math.PI
+    return [center.lng + dLng * Math.cos(a), center.lat + dLat * Math.sin(a)]
+  })
+  return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }
+}
+
 function showAll(map: maplibregl.Map, theaters: Theater[], user: Coords | null, duration: number) {
   const bounds = new maplibregl.LngLatBounds()
   theaters.forEach((t) => bounds.extend([t.lng, t.lat]))
   if (user) bounds.extend([user.lng, user.lat])
-  map.fitBounds(bounds, { padding: 48, maxZoom: 13, duration })
+  map.fitBounds(bounds, { padding: 48, maxZoom: 13, pitch: 0, duration })
 }
 
 export default function MapView({
@@ -468,6 +531,8 @@ export default function MapView({
   hoveredTheaterId,
   onSelectTheater,
   userCoords,
+  intro = 'done',
+  onReady,
 }: {
   theaters: Theater[]
   places: Place[]
@@ -476,11 +541,28 @@ export default function MapView({
   onSelectTheater: (id: string) => void
   /** null when we don't know where the user really is */
   userCoords: Coords | null
+  /** Opening sequence state, see useIntro */
+  intro?: IntroState
+  /** Called once the base map has been drawn */
+  onReady?: () => void
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const theaterMarkersRef = useRef<Map<string, maplibregl.Marker>>(new Map())
-  const placeMarkersRef = useRef<maplibregl.Marker[]>([])
+  const placeMarkersRef = useRef<{ km: number; marker: maplibregl.Marker }[]>([])
+  // The walking ring around the selected theater, and how far it has spread
+  const ringRef = useRef<{ center: Coords; km: number } | null>(null)
+
+  // Draw the ring at its current size and reveal the places it has reached
+  const drawRing = () => {
+    const ring = ringRef.current
+    mapRef.current
+      ?.getSource<maplibregl.GeoJSONSource>(RING_SOURCE)
+      ?.setData(ring ? circle(ring.center, ring.km) : { type: 'FeatureCollection', features: [] })
+    placeMarkersRef.current.forEach(({ km, marker }) => {
+      marker.getElement().classList.toggle('is-in', !!ring && ring.km >= Math.min(km, RING_KM))
+    })
+  }
 
   // Init map once
   useEffect(() => {
@@ -508,13 +590,48 @@ export default function MapView({
     applyZoomClass()
     map.on('zoom', applyZoomClass)
 
+    map.on('style.load', () => {
+      const firstLabel = map.getStyle().layers.find((l) => l.type === 'symbol')?.id
+      map.addSource(RING_SOURCE, {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      })
+      map.addLayer(
+        {
+          id: 'walk-ring-fill',
+          type: 'fill',
+          source: RING_SOURCE,
+          paint: { 'fill-color': '#f84464', 'fill-opacity': 0.05 },
+        },
+        firstLabel,
+      )
+      map.addLayer(
+        {
+          id: 'walk-ring-line',
+          type: 'line',
+          source: RING_SOURCE,
+          paint: { 'line-color': '#f84464', 'line-opacity': 0.35, 'line-width': 1.5 },
+        },
+        firstLabel,
+      )
+      drawRing()
+    })
+    map.once('load', () => onReady?.())
+
     mapRef.current = map
     return () => {
       mq.removeEventListener('change', applyPadding)
       map.remove()
       mapRef.current = null
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Changes only if the set of theaters changes, not when distances are recalculated
+  const theaterKey = theaters
+    .map((t) => t.id)
+    .sort()
+    .join()
 
   // Theater markers. DOM markers don't need the style to be loaded, so don't wait for it.
   useEffect(() => {
@@ -522,17 +639,20 @@ export default function MapView({
     if (!map) return
     const markers = theaterMarkersRef.current
 
-    theaters.forEach((theater) => {
+    theaters.forEach((theater, i) => {
       const el = document.createElement('button')
       el.type = 'button'
       el.className = 'theater-marker'
       el.setAttribute('aria-label', theater.name)
+
+      el.style.setProperty('--i', String(i)) // nearest first, for the opening sequence
 
       // MapLibre owns `transform` on `el`; all our styling goes on this child.
       const pill = document.createElement('span')
       pill.className = 'theater-marker-pill'
       const chain = document.createElement('b')
       chain.textContent = theater.name.split(':')[0]
+      chain.dataset.short = chain.textContent.slice(0, 4).toUpperCase()
       const price = document.createElement('span')
       price.className = 'theater-marker-price'
       price.textContent = theater.priceRange.split('-')[0].trim()
@@ -555,7 +675,7 @@ export default function MapView({
       markers.clear()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theaters])
+  }, [theaterKey])
 
   // Selected / hovered state. Must stay below the effect that creates the markers.
   useEffect(() => {
@@ -564,17 +684,52 @@ export default function MapView({
       el.classList.toggle('is-selected', id === selectedTheaterId)
       el.classList.toggle('is-hovered', id === hoveredTheaterId)
     })
-  }, [selectedTheaterId, hoveredTheaterId, theaters])
+  }, [selectedTheaterId, hoveredTheaterId, theaterKey])
 
-  // Camera: one theater when selected, otherwise the whole city
+  // Camera: tilt into the selected theater, then spread the walking ring.
+  // With nothing selected, look straight down at the whole city.
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
     const theater = theaters.find((t) => t.id === selectedTheaterId)
-    if (theater) {
-      map.flyTo({ center: [theater.lng, theater.lat], zoom: 15.5, duration: 900 })
-    } else {
-      showAll(map, theaters, userCoords, 600)
+    map.stop()
+    if (!theater) {
+      showAll(map, theaters, userCoords, 800)
+      return
+    }
+
+    let frame = 0
+    const spread = () => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const start = performance.now()
+      const step = (now: number) => {
+        const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / RING_MS))
+        ringRef.current = { center: theater, km: RING_KM * easeOut(t) }
+        drawRing()
+        if (t < 1) frame = requestAnimationFrame(step)
+      }
+      step(start)
+    }
+
+    const [west, south, east, north] = [-1, -1, 1, 1].map((sign, i) => {
+      const dLat = RING_KM / 111.195
+      return i % 2
+        ? theater.lat + sign * dLat
+        : theater.lng + (sign * dLat) / Math.cos((theater.lat * Math.PI) / 180)
+    })
+    // Listen before moving: with reduced motion the camera jumps immediately
+    map.once('moveend', spread)
+    map.fitBounds([west, south, east, north], {
+      padding: 16,
+      pitch: window.matchMedia(MOBILE).matches ? 30 : 45,
+      duration: 1100,
+    })
+
+    return () => {
+      map.off('moveend', spread)
+      cancelAnimationFrame(frame)
+      ringRef.current = null
+      drawRing()
     }
     // Don't move the camera again just because distances were recalculated while
     // a theater is selected.
@@ -587,27 +742,32 @@ export default function MapView({
     if (!map) return
     const theater = theaters.find((t) => t.id === selectedTheaterId)
 
-    places.forEach((place, i) => {
+    places.forEach((place) => {
       const el = document.createElement('button')
       el.type = 'button'
       el.className = 'place-marker'
       el.setAttribute('aria-label', `${place.name} (${PLACE_LABELS[place.type]})`)
-      el.innerHTML = `<span class="place-marker-dot place-${place.type}" style="animation-delay:${i * 40}ms">${MAKI[place.type]}</span>`
+      el.innerHTML = `<span class="place-marker-dot place-${place.type}">${MAKI[place.type]}</span>`
 
       const walk = theater ? ` · ${walkMinutes(theater, place)} min walk` : ''
       const popup = new maplibregl.Popup({ offset: 32, closeButton: false, className: 'place-popup' })
         .setHTML(
           `<strong>${place.name}</strong><span>${PLACE_LABELS[place.type]}${walk} · ★ ${place.rating.toFixed(1)}</span>`,
         )
-      placeMarkersRef.current.push(
-        new maplibregl.Marker({ element: el, anchor: 'center' })
+      placeMarkersRef.current.push({
+        km: theater ? haversineKm(theater, place) : 0,
+        marker: new maplibregl.Marker({ element: el, anchor: 'center' })
           .setLngLat([place.lng, place.lat])
           .setPopup(popup)
           .addTo(map),
-      )
+      })
     })
+    // If the ring is already open (a filter was toggled), show them straight away.
+    // The frame in between lets the pop-in transition run.
+    const frame = requestAnimationFrame(drawRing)
     return () => {
-      placeMarkersRef.current.forEach((m) => m.remove())
+      cancelAnimationFrame(frame)
+      placeMarkersRef.current.forEach(({ marker }) => marker.remove())
       placeMarkersRef.current = []
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -627,7 +787,7 @@ export default function MapView({
     }
   }, [userCoords])
 
-  return <div ref={containerRef} className="map-view" />
+  return <div ref={containerRef} className="map-view" data-intro={intro} />
 }
 ```
 
@@ -702,11 +862,11 @@ export default function MapView({
   width: 30px;
   padding: 0;
   border-radius: 50%;
-  font-size: 9px;
 }
-.is-far .theater-marker:not(.is-selected) b {
-  max-width: 24px;
-  overflow: hidden;
+.is-far .theater-marker:not(.is-selected) b { font-size: 0; }
+.is-far .theater-marker:not(.is-selected) b::before {
+  content: attr(data-short);
+  font-size: 9px;
 }
 
 .place-marker-dot {
@@ -717,7 +877,9 @@ export default function MapView({
   border: 2px solid #fff;
   border-radius: 50%;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-  animation: place-in 0.24s var(--ease-out) backwards;
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.16s, transform 0.32s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .place-marker-dot svg {
   display: block;
@@ -729,8 +891,24 @@ export default function MapView({
 .place-cafe { background: var(--color-cafe); }
 .place-parking { background: var(--color-parking); }
 
-@keyframes place-in {
-  from { opacity: 0; transform: scale(0.4); }
+/* Added by MapView once the walking ring has reached this place */
+.place-marker { pointer-events: none; }
+.place-marker.is-in { pointer-events: auto; }
+.place-marker.is-in .place-marker-dot { opacity: 1; transform: none; }
+
+/* Opening sequence: hidden until it starts, then nearest theater first */
+.map-view[data-intro='pending'] .theater-marker-pill,
+.map-view[data-intro='pending'] .user-dot { opacity: 0; }
+.map-view[data-intro='playing'] .theater-marker-pill {
+  animation: pin-drop 0.42s var(--ease-out) backwards;
+  animation-delay: calc(120ms + var(--i) * 60ms);
+}
+.map-view[data-intro='playing'] .user-dot { animation: dot-in 0.3s backwards; }
+@keyframes pin-drop {
+  from { opacity: 0; transform: translateY(-28px); }
+}
+@keyframes dot-in {
+  from { opacity: 0; }
 }
 
 .user-dot {
@@ -844,5 +1022,36 @@ export function useSheetDrag(expanded: boolean, setExpanded: (next: boolean) => 
     panelRef,
     handlers: { onPointerDown, onPointerMove, onPointerUp: finish, onPointerCancel: finish, onClickCapture },
   }
+}
+```
+
+### Appendix G. `src/utils/useIntro.ts`
+
+```ts
+import { useCallback, useEffect, useState } from 'react'
+
+export type IntroState = 'pending' | 'playing' | 'done'
+
+const MAX_WAIT_MS = 1000 // start anyway if the map is slow
+const LENGTH_MS = 1100 // longest delay + longest animation, with a little slack
+
+/**
+ * Opening sequence, played once per page load. Call `start` when the map is
+ * ready. The list and the map both read `intro`, so they move together.
+ */
+export function useIntro() {
+  const [intro, setIntro] = useState<IntroState>('pending')
+  const start = useCallback(() => setIntro((s) => (s === 'pending' ? 'playing' : s)), [])
+
+  useEffect(() => {
+    if (intro === 'done') return
+    const timer =
+      intro === 'pending'
+        ? setTimeout(start, MAX_WAIT_MS)
+        : setTimeout(() => setIntro('done'), LENGTH_MS)
+    return () => clearTimeout(timer)
+  }, [intro, start])
+
+  return { intro, start }
 }
 ```
