@@ -19,6 +19,11 @@ export interface Theater {
   distanceKm?: number
 }
 
+export interface SelectedShow {
+  theaterId: string
+  time: string
+}
+
 export type PlaceType = 'restaurant' | 'cafe' | 'parking'
 
 export interface Place {

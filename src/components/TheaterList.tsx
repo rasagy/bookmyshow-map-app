@@ -1,5 +1,5 @@
 import type { LocationStatus } from '../utils/geolocation'
-import type { Theater } from '../types'
+import type { SelectedShow, Theater } from '../types'
 import DateStrip from './DateStrip'
 import TheaterCard from './TheaterCard'
 import './TheaterList.css'
@@ -9,6 +9,8 @@ export default function TheaterList({
   selectedId,
   selectedDate,
   onSelectDate,
+  selectedShow,
+  onToggleShow,
   onSelect,
   expanded,
   onToggleExpanded,
@@ -19,6 +21,8 @@ export default function TheaterList({
   selectedId: string | null
   selectedDate: string
   onSelectDate: (date: string) => void
+  selectedShow: SelectedShow | null
+  onToggleShow: (theaterId: string, time: string) => void
   onSelect: (id: string) => void
   expanded: boolean
   onToggleExpanded: () => void
@@ -52,6 +56,8 @@ export default function TheaterList({
             selectedDate={selectedDate}
             isSelected={t.id === selectedId}
             onSelect={() => onSelect(t.id)}
+            selectedTime={selectedShow?.theaterId === t.id ? selectedShow.time : null}
+            onToggleShow={(time) => onToggleShow(t.id, time)}
           />
         ))}
       </div>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import movie from './data/movie.json'
 import theatersData from './data/theaters.json'
 import placesData from './data/places.json'
-import type { Place, PlaceType, Theater } from './types'
+import type { Place, PlaceType, SelectedShow, Theater } from './types'
 import { haversineKm, useUserLocation } from './utils/geolocation'
 import Header from './components/Header'
 import TheaterList from './components/TheaterList'
@@ -24,6 +24,7 @@ export default function App() {
   }, [coords])
 
   const [selectedTheaterId, setSelectedTheaterId] = useState<string | null>(null)
+  const [selectedShow, setSelectedShow] = useState<SelectedShow | null>(null)
   const [activeFilters, setActiveFilters] = useState<Set<PlaceType>>(
     new Set(['restaurant', 'cafe', 'parking']),
   )
@@ -31,12 +32,19 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()))
   const [hoveredTheaterId] = useState<string | null>(null)
 
+  // A chosen showtime belongs to one theater, so changing theater clears it.
+  // Only uses setters: MapView keeps the first onSelectTheater it was given.
+  const selectTheater = (id: string | null) => {
+    setSelectedTheaterId(id)
+    setSelectedShow((show) => (show?.theaterId === id ? show : null))
+  }
+
   // Escape goes back to all theaters, unless it's meant for the About modal
   useEffect(() => {
     if (!selectedTheaterId) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
-      setSelectedTheaterId(null)
+      selectTheater(null)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -66,9 +74,20 @@ export default function App() {
           theaters={sortedTheaters}
           selectedId={selectedTheaterId}
           selectedDate={selectedDate}
-          onSelectDate={setSelectedDate}
+          onSelectDate={(date) => {
+            setSelectedDate(date)
+            setSelectedShow(null)
+          }}
+          selectedShow={selectedShow}
+          onToggleShow={(theaterId, time) => {
+            const isSame = selectedShow?.theaterId === theaterId && selectedShow.time === time
+            setSelectedTheaterId(theaterId)
+            setSelectedShow(isSame ? null : { theaterId, time })
+            // On mobile the details would otherwise be below the screen
+            setExpanded(true)
+          }}
           onSelect={(id) => {
-            setSelectedTheaterId(id)
+            selectTheater(id)
             setExpanded(false)
           }}
           expanded={expanded}
@@ -83,7 +102,7 @@ export default function App() {
               <button
                 type="button"
                 className="all-theaters"
-                onClick={() => setSelectedTheaterId(null)}
+                onClick={() => selectTheater(null)}
               >
                 All theaters
               </button>
@@ -94,7 +113,7 @@ export default function App() {
             places={visiblePlaces}
             selectedTheaterId={selectedTheaterId}
             hoveredTheaterId={hoveredTheaterId}
-            onSelectTheater={(id) => setSelectedTheaterId(id)}
+            onSelectTheater={selectTheater}
             userCoords={status === 'granted' ? coords : null}
           />
         </div>

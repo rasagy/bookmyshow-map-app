@@ -160,6 +160,83 @@
   background: color-mix(in srgb, var(--status) 10%, white);
 }
 
+.showtime-pill[aria-pressed='true'],
+.showtime-pill[aria-pressed='true']:hover {
+  background: var(--status);
+  color: var(--bms-ink);
+}
+
 .showtime-pill:enabled:active {
   transform: scale(0.97);
+}
+
+.card-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+}
+
+.card-details[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-duration: 0.24s;
+}
+
+.card-details > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.card-details-body {
+  padding-top: 10px;
+  font-size: 12px;
+  color: var(--bms-grey);
+}
+
+.card-details-body p {
+  margin: 0;
+}
+
+.card-details-body .end-time {
+  color: var(--bms-ink);
+}
+
+.card-details-body .nearby-title {
+  margin: 8px 0 4px;
+}
+
+.nearby-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nearby-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nearby-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--bms-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nearby-restaurant {
+  color: var(--color-restaurant);
+}
+
+.nearby-cafe {
+  color: var(--color-cafe);
+}
+
+.nearby-parking {
+  color: var(--color-parking);
 }
