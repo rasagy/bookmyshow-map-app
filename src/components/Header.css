@@ -81,14 +81,23 @@
 @media (max-width: 899px) {
   .app-header {
     height: 56px;
+    gap: 12px;
+    padding: 0 12px;
   }
 
   .movie-meta {
     display: block;
+    padding-left: 12px;
   }
 
+  /* on very narrow phones a long title takes a second line instead of being cut */
   .movie-meta h1 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
     font-size: 16px;
+    line-height: 1.15;
   }
 
   .movie-language,
