@@ -176,9 +176,13 @@ export default function MapView({
       // MapLibre owns `transform` on `el`; all our styling goes on this child.
       const pill = document.createElement('span')
       pill.className = 'theater-marker-pill'
+      // The small circle shows the first four letters. The rest unfolds with the price.
+      const name = theater.name.split(':')[0]
       const chain = document.createElement('b')
-      chain.textContent = theater.name.split(':')[0]
-      chain.dataset.short = chain.textContent.slice(0, 4).toUpperCase()
+      const rest = document.createElement('span')
+      rest.className = 'theater-marker-rest'
+      rest.textContent = name.slice(4)
+      chain.append(name.slice(0, 4), rest)
       const price = document.createElement('span')
       price.className = 'theater-marker-price'
       price.textContent = theater.priceRange.split('-')[0].trim()

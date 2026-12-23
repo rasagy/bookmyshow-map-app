@@ -19,10 +19,13 @@
 .theater-marker.is-selected { z-index: 4; }
 
 .theater-marker-pill {
+  --ring: #fff;
+  --ring-width: 1.5px;
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  min-width: 30px;
   height: 30px;
   margin-bottom: 6px;
   padding: 0 10px;
@@ -33,9 +36,19 @@
   font-weight: 500;
   white-space: nowrap;
   /* the white outline keeps neighbouring pins apart */
-  box-shadow: 0 0 0 1.5px #fff, 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 var(--ring-width) var(--ring);
+  /* a filter follows the whole pin, tail included */
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
   transform-origin: 50% calc(100% + 6px);
-  transition: transform 0.18s var(--ease-out), background 0.18s, color 0.18s;
+  transition:
+    transform 0.18s var(--ease-out),
+    background 0.18s,
+    color 0.18s,
+    min-width 0.25s var(--ease-out),
+    height 0.25s var(--ease-out),
+    padding 0.25s var(--ease-out),
+    border-radius 0.25s var(--ease-out),
+    font-size 0.25s var(--ease-out);
 }
 .theater-marker-pill::after {
   content: '';
@@ -47,8 +60,25 @@
   margin-left: -5px;
   background: inherit;
   border-radius: 0 0 2px 0;
+  /* outlines only the two lower edges, which point down once rotated */
+  box-shadow: var(--ring-width) var(--ring-width) 0 var(--ring);
   transform: rotate(45deg);
+  transition: bottom 0.25s var(--ease-out);
 }
+
+/* The parts that unfold when a circle opens into a label */
+.theater-marker-rest,
+.theater-marker-price {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 70px;
+  transition:
+    max-width 0.25s var(--ease-out),
+    margin 0.25s var(--ease-out),
+    opacity 0.25s var(--ease-out);
+}
+.theater-marker-pill b { display: flex; }
+.theater-marker-price { margin-left: 6px; }
 
 .theater-marker:hover .theater-marker-pill,
 .theater-marker.is-hovered .theater-marker-pill { transform: scale(1.08); }
@@ -59,24 +89,29 @@
 
 /* With a theater selected, the others step back so only one label is red */
 .map-view:has(.theater-marker.is-selected) .theater-marker:not(.is-selected) .theater-marker-pill {
+  --ring: rgba(0, 0, 0, 0.08);
+  --ring-width: 1px;
   background: var(--bms-bg);
   color: var(--bms-red-dark);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.18);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
 }
 
-/* City-level zoom: drop the price and shrink */
-.is-far .theater-marker:not(.is-selected) .theater-marker-price { display: none; }
+/* City-level zoom: a small circle with no price */
 .is-far .theater-marker:not(.is-selected) .theater-marker-pill {
-  justify-content: center;
-  width: 32px;
+  min-width: 32px;
   height: 32px;
-  padding: 0;
-  border-radius: 50%;
-}
-.is-far .theater-marker:not(.is-selected) b { font-size: 0; }
-.is-far .theater-marker:not(.is-selected) b::before {
-  content: attr(data-short);
+  padding: 0 3px;
+  border-radius: 16px;
   font-size: 10px;
+}
+/* a circle curves away from the tail's corners, so tuck the tail up into it */
+.is-far .theater-marker:not(.is-selected) .theater-marker-pill::after { bottom: -3px; }
+.is-far .theater-marker:not(.is-selected) b { text-transform: uppercase; }
+.is-far .theater-marker:not(.is-selected) .theater-marker-rest,
+.is-far .theater-marker:not(.is-selected) .theater-marker-price {
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
 }
 
 .place-marker-dot {
