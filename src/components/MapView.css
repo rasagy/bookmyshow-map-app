@@ -166,3 +166,8 @@
 }
 
 .maplibregl-ctrl-attrib { font-size: 10px; }
+
+@media (max-width: 899px) {
+  .map-view .maplibregl-ctrl-group { display: none; }
+  .map-view .maplibregl-ctrl-bottom-right { bottom: var(--sheet-peek); }
+}

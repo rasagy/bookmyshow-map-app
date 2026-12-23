@@ -148,7 +148,7 @@
 @media (min-width: 900px) {
   .theater-list-panel {
     position: relative;
-    width: 400px;
+    width: var(--panel-width);
     flex-shrink: 0;
     height: 100%;
     border-right: 1px solid var(--bms-border);
