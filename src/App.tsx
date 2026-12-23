@@ -92,7 +92,7 @@ export default function App() {
             setExpanded(false)
           }}
           expanded={expanded}
-          onToggleExpanded={() => setExpanded((e) => !e)}
+          setExpanded={setExpanded}
           locationStatus={status}
           onRequestLocation={requestLocation}
         />

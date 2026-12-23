@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { LocationStatus } from '../utils/geolocation'
 import type { SelectedShow, Theater } from '../types'
 import { useReorder } from '../utils/useReorder'
+import { useSheetDrag } from '../utils/useSheetDrag'
 import DateStrip from './DateStrip'
 import TheaterCard from './TheaterCard'
 import './TheaterList.css'
@@ -16,7 +17,7 @@ export default function TheaterList({
   onSelect,
   onHover,
   expanded,
-  onToggleExpanded,
+  setExpanded,
   locationStatus,
   onRequestLocation,
 }: {
@@ -29,11 +30,12 @@ export default function TheaterList({
   onSelect: (id: string) => void
   onHover: (id: string | null) => void
   expanded: boolean
-  onToggleExpanded: () => void
+  setExpanded: (next: boolean) => void
   locationStatus: LocationStatus
   onRequestLocation: () => void
 }) {
   const listRef = useRef<HTMLDivElement>(null)
+  const { panelRef, handlers } = useSheetDrag(expanded, setExpanded)
   useReorder(listRef, theaters.map((t) => t.id).join(), true)
 
   useEffect(() => {
@@ -54,22 +56,33 @@ export default function TheaterList({
   }, [selectedId])
 
   return (
-    <section className={`theater-list-panel${expanded ? ' expanded' : ''}`}>
-      <button type="button" className="sheet-handle" onClick={onToggleExpanded} aria-label="Toggle theater list">
-        <span className="sheet-handle-bar" />
-      </button>
+    <section
+      ref={panelRef}
+      className={`theater-list-panel${expanded ? ' expanded' : ''}`}
+      {...handlers}
+    >
+      <div data-sheet-grip>
+        <button
+          type="button"
+          className="sheet-handle"
+          onClick={() => setExpanded(!expanded)}
+          aria-label="Toggle theater list"
+        >
+          <span className="sheet-handle-bar" />
+        </button>
 
-      <DateStrip selected={selectedDate} onSelect={onSelectDate} />
+        <DateStrip selected={selectedDate} onSelect={onSelectDate} />
 
-      <div className="theater-list-heading">
-        <div className="heading-row">
-          <h2>Theaters near you</h2>
-          <div className="showtime-legend">
-            <span className="legend-available">AVAILABLE</span>
-            <span className="legend-filling">FAST FILLING</span>
+        <div className="theater-list-heading">
+          <div className="heading-row">
+            <h2>Theaters near you</h2>
+            <div className="showtime-legend">
+              <span className="legend-available">AVAILABLE</span>
+              <span className="legend-filling">FAST FILLING</span>
+            </div>
           </div>
+          <LocationNote status={locationStatus} onRequestLocation={onRequestLocation} />
         </div>
-        <LocationNote status={locationStatus} onRequestLocation={onRequestLocation} />
       </div>
 
       <div className="theater-list-scroll" ref={listRef}>

@@ -90,14 +90,36 @@
     right: 0;
     bottom: 0;
     border-radius: 18px 18px 0 0;
-    box-shadow: 0 -4px 24px rgba(17, 24, 39, 0.18);
-    max-height: 22vh;
-    transition: max-height 0.25s ease;
     z-index: 15;
+    height: 72dvh;
+    transform: translateY(calc(100% - var(--sheet-peek)));
+    transition: transform 0.36s var(--ease-drawer);
+    touch-action: none;
+    /* the solid part fills the gap when the sheet is pulled past its top */
+    box-shadow: 0 24px 0 var(--bms-bg-soft), 0 -4px 24px rgba(0, 0, 0, 0.18);
   }
 
   .theater-list-panel.expanded {
-    max-height: 72vh;
+    transform: none;
+    touch-action: auto;
+  }
+
+  .theater-list-panel:not(.expanded) .theater-list-scroll {
+    overflow: hidden;
+  }
+
+  [data-sheet-grip] {
+    touch-action: none;
+  }
+
+  [data-sheet-grip],
+  .theater-list-panel:not(.expanded) {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sheet-handle {
+    width: 100%;
   }
 
   .sheet-handle {
