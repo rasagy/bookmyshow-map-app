@@ -57,6 +57,15 @@ export default function App() {
     )
   }, [selectedTheaterId, activeFilters])
 
+  // Counts ignore the filters, so a chip says what turning it on would show
+  const placeCounts = useMemo(() => {
+    const counts: Record<PlaceType, number> = { restaurant: 0, cafe: 0, parking: 0 }
+    places.forEach((p) => {
+      if (p.theaterId === selectedTheaterId) counts[p.type]++
+    })
+    return counts
+  }, [selectedTheaterId])
+
   const toggleFilter = (key: PlaceType) => {
     setActiveFilters((prev) => {
       const next = new Set(prev)
@@ -99,7 +108,7 @@ export default function App() {
         <div className="map-pane">
           {selectedTheaterId && (
             <>
-              <FilterChips active={activeFilters} onToggle={toggleFilter} />
+              <FilterChips active={activeFilters} counts={placeCounts} onToggle={toggleFilter} />
               <button
                 type="button"
                 className="all-theaters"
