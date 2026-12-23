@@ -42,7 +42,7 @@
   align-items: center;
   justify-content: center;
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--bms-red-dark);
 }
@@ -66,7 +66,7 @@
 }
 
 .theater-chain {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .info-icon {
@@ -123,7 +123,7 @@
   align-items: center;
   gap: 5px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--bms-grey);
   background: var(--bms-bg-soft);
   border: 1px solid var(--bms-border);
@@ -145,7 +145,7 @@
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--bms-ink);
   border: 1px solid var(--bms-border);
   border-left-width: 4px;
