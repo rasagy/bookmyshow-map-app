@@ -14,7 +14,7 @@ export default function Header({ movie }: { movie: Movie }) {
       <div className="movie-meta">
         <h1>
           {movie.title}
-          <span className="movie-language"> - ({movie.language})</span>
+          <span className="movie-language"> ({movie.language})</span>
         </h1>
         <ul className="movie-pills">
           {[movie.duration, movie.certificate, ...genres].map((item) => (
