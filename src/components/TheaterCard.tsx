@@ -68,6 +68,7 @@ export default function TheaterCard({
   selectedDate,
   isSelected,
   onSelect,
+  onHover,
   selectedTime,
   onToggleShow,
 }: {
@@ -75,6 +76,7 @@ export default function TheaterCard({
   selectedDate: string
   isSelected: boolean
   onSelect: () => void
+  onHover: (isOver: boolean) => void
   selectedTime: string | null
   onToggleShow: (time: string) => void
 }) {
@@ -105,7 +107,10 @@ export default function TheaterCard({
   return (
     <div
       className={`theater-card${isSelected ? ' theater-card-selected' : ''}`}
+      data-theater-id={theater.id}
       onClick={onSelect}
+      onMouseEnter={() => onHover(true)}
+      onMouseLeave={() => onHover(false)}
     >
       <div className="theater-card-header">
         <div className="theater-logo" data-chain={chain} aria-hidden="true">

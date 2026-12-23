@@ -30,7 +30,7 @@ export default function App() {
   )
   const [expanded, setExpanded] = useState(false)
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()))
-  const [hoveredTheaterId] = useState<string | null>(null)
+  const [hoveredTheaterId, setHoveredTheaterId] = useState<string | null>(null)
 
   // A chosen showtime belongs to one theater, so changing theater clears it.
   // Only uses setters: MapView keeps the first onSelectTheater it was given.
@@ -73,6 +73,7 @@ export default function App() {
         <TheaterList
           theaters={sortedTheaters}
           selectedId={selectedTheaterId}
+          onHover={setHoveredTheaterId}
           selectedDate={selectedDate}
           onSelectDate={(date) => {
             setSelectedDate(date)

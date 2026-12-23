@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react'
 import type { LocationStatus } from '../utils/geolocation'
 import type { SelectedShow, Theater } from '../types'
+import { useReorder } from '../utils/useReorder'
 import DateStrip from './DateStrip'
 import TheaterCard from './TheaterCard'
 import './TheaterList.css'
@@ -12,6 +14,7 @@ export default function TheaterList({
   selectedShow,
   onToggleShow,
   onSelect,
+  onHover,
   expanded,
   onToggleExpanded,
   locationStatus,
@@ -24,11 +27,32 @@ export default function TheaterList({
   selectedShow: SelectedShow | null
   onToggleShow: (theaterId: string, time: string) => void
   onSelect: (id: string) => void
+  onHover: (id: string | null) => void
   expanded: boolean
   onToggleExpanded: () => void
   locationStatus: LocationStatus
   onRequestLocation: () => void
 }) {
+  const listRef = useRef<HTMLDivElement>(null)
+  useReorder(listRef, theaters.map((t) => t.id).join(), true)
+
+  useEffect(() => {
+    // Wait for card details to finish folding (240ms), because that moves the cards
+    const timer = setTimeout(() => {
+      const list = listRef.current
+      const card = list?.querySelector<HTMLElement>(`[data-theater-id="${selectedId}"]`)
+      if (!list || !card) return
+      const top = card.offsetTop - 4
+      const isMobile = window.matchMedia('(max-width: 899px)').matches
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const isVisible =
+        top >= list.scrollTop &&
+        card.offsetTop + card.offsetHeight <= list.scrollTop + list.clientHeight
+      if (isMobile || !isVisible) list.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
+    }, 260)
+    return () => clearTimeout(timer)
+  }, [selectedId])
+
   return (
     <section className={`theater-list-panel${expanded ? ' expanded' : ''}`}>
       <button type="button" className="sheet-handle" onClick={onToggleExpanded} aria-label="Toggle theater list">
@@ -48,12 +72,13 @@ export default function TheaterList({
         <LocationNote status={locationStatus} onRequestLocation={onRequestLocation} />
       </div>
 
-      <div className="theater-list-scroll">
+      <div className="theater-list-scroll" ref={listRef}>
         {theaters.map((t) => (
           <TheaterCard
             key={t.id}
             theater={t}
             selectedDate={selectedDate}
+            onHover={(isOver) => onHover(isOver ? t.id : null)}
             isSelected={t.id === selectedId}
             onSelect={() => onSelect(t.id)}
             selectedTime={selectedShow?.theaterId === t.id ? selectedShow.time : null}
