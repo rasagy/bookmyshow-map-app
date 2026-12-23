@@ -65,7 +65,7 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 - In `theme.css`, set or add these values:
 
 ```css
---bms-red: #f84464;            /* brand fills, borders, icons */
+--bms-red: #f84464;            /* brand fills, borders, icons, theater map pins */
 --bms-red-dark: #d92b4b;       /* red text, or red behind white text (4.8:1) */
 --bms-ink: #2d2d2d;
 --bms-grey: #666666;           /* all secondary text */
@@ -149,7 +149,7 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 
 | Moment | What happens |
 |---|---|
-| Nothing selected | Flat view of the city, straight down. Theater pins only: no nearby places, no ring, no chips. |
+| Nothing selected | Flat view of the city, straight down. Red theater pins only: no nearby places, no ring, no chips. |
 | Select a theater | The camera flies in and tilts over 1.1s: 45° on desktop, 30° on mobile. No 3D buildings. It frames the full 1 km around the theater. |
 | Camera lands | A soft red circle spreads from the theater to 1 km over 0.9s, fast then slowing. |
 | Ring passes a place | That place's pin pops in, so the nearest appear first. |
@@ -159,8 +159,8 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 | Deselect, or pick another theater | The ring disappears, the place pins fade out, and the camera moves on. Deselecting also flattens the tilt. |
 
 **Check:**
-- On load all 7 theaters are visible on the map. On desktop they are white labels such as "PVR ₹220"; on mobile, small circles.
-- Click a card: the map flies in and tilts, and that label turns red and grows. Then the ring spreads and the round icon pins pop in, nearest first. The whole ring fits on screen at both sizes.
+- On load all 7 theaters are visible on the map, in BookMyShow red (`--bms-red`) with white text and a thin white outline. On desktop they are labels such as "PVR ₹220"; on mobile, small circles.
+- Click a card: the map flies in and tilts. That label stays red and grows, while any other theater in view turns white with red text. Then the ring spreads and the round icon pins pop in, nearest first. The whole ring fits on screen at both sizes.
 - Turn off Food: only the orange pins fade out, and the others stay perfectly still.
 - Click a second card while the map is still flying: only the second theater ends up with a ring and pins.
 - The place pins show Maki's fork and knife, cup and P in white, upright and centred.
@@ -928,11 +928,13 @@ export default function MapView({
   margin-bottom: 6px;
   padding: 0 10px;
   border-radius: 8px;
-  background: var(--bms-bg);
-  color: var(--bms-ink);
-  font-size: 12px;
+  background: var(--bms-red);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.18);
+  /* the white outline keeps neighbouring pins apart */
+  box-shadow: 0 0 0 1.5px #fff, 0 2px 8px rgba(0, 0, 0, 0.3);
   transform-origin: 50% calc(100% + 6px);
   transition: transform 0.18s var(--ease-out), background 0.18s, color 0.18s;
 }
@@ -948,30 +950,34 @@ export default function MapView({
   border-radius: 0 0 2px 0;
   transform: rotate(45deg);
 }
-.theater-marker-price { color: var(--bms-grey); }
 
 .theater-marker:hover .theater-marker-pill,
 .theater-marker.is-hovered .theater-marker-pill { transform: scale(1.08); }
 
 .theater-marker.is-selected .theater-marker-pill {
-  background: var(--bms-red-dark);
-  color: #fff;
   transform: scale(1.15);
 }
-.theater-marker.is-selected .theater-marker-price { color: #fff; }
+
+/* With a theater selected, the others step back so only one label is red */
+.map-view:has(.theater-marker.is-selected) .theater-marker:not(.is-selected) .theater-marker-pill {
+  background: var(--bms-bg);
+  color: var(--bms-red-dark);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
 
 /* City-level zoom: drop the price and shrink */
 .is-far .theater-marker:not(.is-selected) .theater-marker-price { display: none; }
 .is-far .theater-marker:not(.is-selected) .theater-marker-pill {
   justify-content: center;
-  width: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border-radius: 50%;
 }
 .is-far .theater-marker:not(.is-selected) b { font-size: 0; }
 .is-far .theater-marker:not(.is-selected) b::before {
   content: attr(data-short);
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .place-marker-dot {
