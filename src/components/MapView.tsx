@@ -203,6 +203,14 @@ export default function MapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theaterKey])
 
+  // The list re-sorts when the user's location arrives. Keep the pins in the same
+  // order as the cards, so each pair arrives together in the opening sequence.
+  useEffect(() => {
+    theaters.forEach((theater, i) => {
+      theaterMarkersRef.current.get(theater.id)?.getElement().style.setProperty('--i', String(i))
+    })
+  }, [theaters])
+
   // Selected / hovered state. Must stay below the effect that creates the markers.
   useEffect(() => {
     theaterMarkersRef.current.forEach((marker, id) => {
