@@ -163,7 +163,7 @@
 .showtime-pill[aria-pressed='true'],
 .showtime-pill[aria-pressed='true']:hover {
   background: var(--status);
-  color: var(--bms-ink);
+  color: #fff;
 }
 
 .showtime-pill:enabled:active {
