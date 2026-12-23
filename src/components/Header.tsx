@@ -1,4 +1,5 @@
 import type { Movie } from '../types'
+import AboutDialog from './AboutDialog'
 import './Header.css'
 
 export default function Header({ movie }: { movie: Movie }) {
@@ -9,6 +10,7 @@ export default function Header({ movie }: { movie: Movie }) {
         <span className="brand-my">My</span>
         <span className="brand-show">Show</span>
       </div>
+      <AboutDialog />
       <div className="movie-meta">
         <h1>{movie.title}</h1>
         <div className="movie-sub">

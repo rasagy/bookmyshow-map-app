@@ -8,7 +8,6 @@ import Header from './components/Header'
 import TheaterList from './components/TheaterList'
 import MapView from './components/MapView'
 import FilterChips from './components/FilterChips'
-import ConceptBadge from './components/ConceptBadge'
 import './App.css'
 
 const theaters = theatersData as Theater[]
@@ -80,7 +79,6 @@ export default function App() {
           />
         </div>
       </main>
-      <ConceptBadge />
     </div>
   )
 }

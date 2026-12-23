@@ -6,11 +6,11 @@ Guidance for Claude Code (or any future contributor) working in this repo.
 
 A BookMyShow "redesign concept" prototype: adds a **map view** to the theater-selection flow (which BookMyShow's real app lacks), showing how close each theater is and what's nearby (food/cafes/parking) before/after a movie. It's a student/portfolio project (NID course + BookMyShow internship application) — not an official BookMyShow product. All data is dummy data placed at real Bengaluru coordinates. See [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md) and [PLAN.md](PLAN.md) for the original design rationale and build plan.
 
-Because this uses BookMyShow's real brand styling but is not affiliated with them, the `ConceptBadge` component (a small "Concept prototype · not affiliated with BookMyShow" badge) must stay visible on every screen — don't remove it.
+Because this uses BookMyShow's real brand styling but is not affiliated with them, the info button next to the logo (`AboutDialog`) must stay visible on every screen — don't remove it or hide it at any size. It opens a modal explaining that this is a classroom demo with dummy data, not an official app. It replaced a sticky badge at the bottom, which covered the list; don't bring that back.
 
 ## Planned redesign
 
-[DESIGN_REVIEW.md](DESIGN_REVIEW.md) is the current work plan: 16 ordered tasks, each with exact values and a check, plus ready-to-use code in its appendices. Where it conflicts with this file or `DESIGN_DECISIONS.md`, follow `DESIGN_REVIEW.md`, except that `ConceptBadge` must always stay visible.
+[DESIGN_REVIEW.md](DESIGN_REVIEW.md) is the current work plan: 16 ordered tasks, each with exact values and a check, plus ready-to-use code in its appendices. Where it conflicts with this file or `DESIGN_DECISIONS.md`, follow `DESIGN_REVIEW.md`, except that the `AboutDialog` button must always stay visible.
 
 The rest of this file describes the app **as it is now**. Task 16 updates it once the redesign is done.
 
@@ -43,7 +43,7 @@ src/
     TheaterCard.tsx / .css   # Single theater row: name, distance, showtimes, price
     MapView.tsx / .css      # MapLibre map: theater + place markers, popups, flyTo on selection, user location dot
     FilterChips.tsx / .css  # Floating pill buttons over the map (Food / Cafes / Parking) — toggles place visibility
-    ConceptBadge.tsx / .css # Fixed "not affiliated" disclosure badge
+    AboutDialog.tsx / .css  # Info button in the header + "not an official app" modal (native <dialog>)
 
   utils/
     geolocation.ts          # haversineKm() distance calc + useUserLocation() hook (handles permission/fallback)

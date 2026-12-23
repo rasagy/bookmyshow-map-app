@@ -5,7 +5,7 @@ BookMyShow shows a list of theaters for a movie, but no map — so it's hard to 
 
 ## Look & Feel
 - **Visual style**: BookMyShow's actual branding (red/white, their typography feel, card-based layout) — since this is a student/portfolio concept project, not a public claim to be their official app.
-- A small, unobtrusive **"Concept Prototype — not affiliated with BookMyShow"** badge, so it's never mistaken for the real app if shared.
+- An **info button next to the logo** opens a small modal saying this is a self-initiated classroom demo, not an official BookMyShow app, with dummy data only. It replaced a sticky "not affiliated" badge at the bottom of the screen, which looked heavy and covered the theater list and map credit.
 - **Map style**: light, clean basemap (OpenFreeMap "Positron" style) — visually similar to Google Maps' default light look.
 - **Mobile layout**: full-screen map with a bottom sheet (scrollable theater list) that slides up over it.
 - **Desktop layout**: Google Maps-style split view — scrollable theater list as a left-side panel, map filling the right side, with small floating filter chips (Theaters / Food / Parking / Cafes) sitting on top of the map.

@@ -17,7 +17,7 @@ The idea is stronger than the execution. A map is the right addition to this flo
 | F3 | 5 of 8 theaters show no nearby places | `places.json` only covers t1, t3 and t4. The product's main promise is empty most of the time. |
 | F4 | The same mall is listed twice | "PVR: Forum Mall" (t1) and "PVR: Nexus Mall" (t8). The live site calls it "Nexus (Formerly Forum), Koramangala". |
 | F5 | On mobile, the zoom buttons and map attribution are hidden under the sheet | Both sit below the sheet's top edge. OpenStreetMap attribution must be visible. |
-| F6 | On mobile, the concept badge covers showtimes when the sheet is open; on desktop it covers the attribution | Fixed at `22vh + 10px`, regardless of sheet state. |
+| F6 | On mobile, the concept badge covers showtimes when the sheet is open; on desktop it covers the attribution | **Already fixed:** the badge was replaced by an info button next to the logo, which opens a modal (`AboutDialog`). |
 | F7 | Clicking a pin does not scroll the list to its card | Clicking Royal Meenakshi left its card at y=1137 in a 900px viewport. |
 | F8 | A blue "you are here" dot appears when location is denied | It is drawn at the fallback city centre, which is false. |
 
@@ -48,7 +48,7 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 1. Do the tasks **in order**, one commit per task. Later tasks assume earlier ones.
 2. After every task run `npm run build` and `npm run lint`. The build must pass, and lint must show no warnings beyond the two existing `set-state-in-effect` ones.
 3. Then do that task's **Check** in the browser at 1440×900 and 375×812, with no errors in the console.
-4. Never remove `ConceptBadge` or the `setWorkerUrl` lines in `MapView.tsx`.
+4. Never remove or hide the `AboutDialog` info button in the header, don't change its modal text, and don't add a sticky disclaimer. Never remove the `setWorkerUrl` lines in `MapView.tsx`.
 5. No new dependencies except the font (Task 1) and Maki (Task 3). No CSS framework.
    All icons come from [Maki](https://labs.mapbox.com/maki-icons/), Mapbox's CC0 map icon set. Don't draw SVG icons by hand and don't use emoji. If you need another icon, import it from `@mapbox/maki/icons/` and add it to `src/icons.ts`.
 6. Use the tokens from Task 1. Don't write new hex values in component CSS.
@@ -175,9 +175,9 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
   - granted: `Sorted by distance from you`
   - far: `You're outside Bengaluru. Distances are from the city centre.`
   - denied or unsupported: `Distances from city centre ·` then a button `Use my location`
-- When a theater is selected, show an `All theaters` button (class `all-theaters`) at the top right of the map: white, 36px high, radius 8px, `--bms-shadow`. It sets `selectedTheaterId` to `null`. Pressing Escape does the same. On mobile, put it at `top: 60px; right: 12px`, below the filter chips, because they don't fit side by side at 375px.
+- When a theater is selected, show an `All theaters` button (class `all-theaters`) at the top right of the map: white, 36px high, radius 8px, `--bms-shadow`. It sets `selectedTheaterId` to `null`. Pressing Escape does the same, except while the About modal is open: check `document.querySelector('dialog[open]')` first, because there Escape should only close the modal. On mobile, put it at `top: 60px; right: 12px`, below the filter chips, because they don't fit side by side at 375px.
 
-**Check:** override the browser location to Mumbai (19.07, 72.87): the "outside Bengaluru" message appears and no distance is above 30 km. Select a theater, then press Escape: the map returns to all 7 theaters and the chips disappear.
+**Check:** override the browser location to Mumbai (19.07, 72.87): the "outside Bengaluru" message appears and no distance is above 30 km. Select a theater, then press Escape: the map returns to all 7 theaters and the chips disappear. Select one again, open the info modal and press Escape: only the modal closes.
 
 ---
 
@@ -186,7 +186,7 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 ### Task 5. Wordmark and header
 **Files:** `src/components/Header.tsx`, `Header.css`, `src/data/movie.json`
 
-- Markup: `<span class="brand">book<i class="brand-ticket">my</i>show</span>`, all lowercase.
+- Markup: `<span class="brand">book<i class="brand-ticket">my</i>show</span>`, all lowercase. Keep `<AboutDialog />` directly after it, and don't change `AboutDialog.tsx` or its CSS.
 - `.brand`: `500 22px/1 var(--bms-font)`, ink, `letter-spacing: -0.5px`, flex, centred.
 - `.brand-ticket`: white on `--bms-red`, not italic, `padding: 4px 5px 5px`, `margin: 0 2px`, `transform: rotate(-8deg)`, and these torn edges:
 
@@ -338,11 +338,10 @@ useEffect(() => {
 
 **Check:** at 375×812 the collapsed sheet shows the first card **including its showtimes**. Dragging or flicking up opens it, dragging the header down closes it, the list scrolls when open, and a drag never selects a card. Pulling past either end gives a little (24px at most) and springs back, without showing the map underneath.
 
-### Task 12. Badge, attribution and controls
-**Files:** `ConceptBadge.css`, `MapView.css`
+### Task 12. Attribution and controls
+**Files:** `TheaterList.css`, `MapView.css`
 
-- Desktop badge: fixed at `left: calc(var(--panel-width) + 12px); bottom: 12px`, 11px text. Use `--panel-width` for the list width too.
-- Mobile badge: a full-width strip at the very top: `position: static; order: -1; border-radius: 0; text-align: center; padding: 4px`. Remove the `22vh` rule.
+- Use `--panel-width` for the desktop list width instead of the hard-coded `400px`.
 - Mobile map: hide the zoom buttons (pinch works) and lift the attribution:
 
 ```css
@@ -350,9 +349,9 @@ useEffect(() => {
 .map-view .maplibregl-ctrl-bottom-right { bottom: var(--sheet-peek); }
 ```
 
-- Fixes F5 and F6.
+- Fixes F5.
 
-**Check:** at both sizes, with the sheet open and closed, the badge is fully readable and covers nothing. The attribution button is visible and tappable while the sheet is collapsed.
+**Check:** on mobile, the attribution button is visible and tappable while the sheet is collapsed, and there are no zoom buttons. On desktop, the zoom buttons and attribution are both fully visible.
 
 ---
 
@@ -419,7 +418,7 @@ The theater pins drop onto the map from nearest to farthest while the matching c
 - Delete `public/icons.svg` if `grep -r "icons.svg" src index.html` finds nothing.
 - Add `<meta name="theme-color" content="#ffffff">` and a description that includes "Unofficial concept".
 - In `CLAUDE.md`, remove the "Planned redesign" section and the "until then" and "fixed by Task 3" notes.
-- Update `CLAUDE.md` for the new behaviour: Maki as the only icon source (its "new place category" steps should now point to `icons.ts`), no theater selected at load, the new files, 7 theaters, the tilt and 1 km walking ring, the opening sequence, the drag sheet and the badge position. In `DESIGN_DECISIONS.md`, update the card section and note why `ENG`, the price chip and the red sold-out state were removed.
+- Update `CLAUDE.md` for the new behaviour: Maki as the only icon source (its "new place category" steps should now point to `icons.ts`), no theater selected at load, the new files, 7 theaters, the tilt and 1 km walking ring, the opening sequence, and the drag sheet. In `DESIGN_DECISIONS.md`, update the card section and note why `ENG`, the price chip and the red sold-out state were removed.
 
 **Check:** the tab icon is red. Run `npm run build`, confirm `ls dist/assets | grep worker` prints a file, then open `npm run preview` and see the map load.
 
@@ -433,7 +432,7 @@ The theater pins drop onto the map from nearest to farthest while the matching c
 - [ ] Keyboard only: every control is reachable with a visible focus ring.
 - [ ] Selecting a theater feels like one continuous move: fly, tilt, ring, pins.
 - [ ] With reduced motion on, nothing moves or scales. Short fades are fine.
-- [ ] The concept badge is visible at all times.
+- [ ] The info button next to the logo is visible at both sizes and opens the About modal.
 - [ ] Next to the reference screenshot, the wordmark, date tile, card and showtimes look like the same product.
 
 ## Deliberately left out
