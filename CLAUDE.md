@@ -4,70 +4,87 @@ Guidance for Claude Code (or any future contributor) working in this repo.
 
 ## What this is
 
-A BookMyShow "redesign concept" prototype: adds a **map view** to the theater-selection flow (which BookMyShow's real app lacks), showing how close each theater is and what's nearby (food/cafes/parking) before/after a movie. It's a student/portfolio project (NID course + BookMyShow internship application) — not an official BookMyShow product. All data is dummy data placed at real Bengaluru coordinates. See [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md) and [PLAN.md](PLAN.md) for the original design rationale and build plan.
+A BookMyShow "redesign concept" prototype: adds a **map view** to the theater-selection flow (which BookMyShow's real app lacks), showing how close each theater is and what's nearby (food/cafes/parking) before/after a movie. It's a student/portfolio project (NID course + BookMyShow internship application) — not an official BookMyShow product. All data is dummy data placed at real Bengaluru coordinates. See [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md) and [PLAN.md](PLAN.md) for the original design rationale and build plan, and [DESIGN_REVIEW.md](DESIGN_REVIEW.md) for the redesign spec.
 
 Because this uses BookMyShow's real brand styling but is not affiliated with them, the info button next to the logo (`AboutDialog`) must stay visible on every screen — don't remove it or hide it at any size. It opens a modal explaining that this is a classroom demo with dummy data, not an official app. It replaced a sticky badge at the bottom, which covered the list; don't bring that back.
 
-## Planned redesign
-
-[DESIGN_REVIEW.md](DESIGN_REVIEW.md) is the current work plan: 16 ordered tasks, each with exact values and a check, plus ready-to-use code in its appendices. Where it conflicts with this file or `DESIGN_DECISIONS.md`, follow `DESIGN_REVIEW.md`, except that the `AboutDialog` button must always stay visible.
-
-The rest of this file describes the app **as it is now**. Task 16 updates it once the redesign is done.
-
 ## Tech stack
 
-- **Vite + React + TypeScript** — no router, no state library; everything lives in one `App.tsx` with local `useState`/`useMemo`
+- **Vite + React + TypeScript** — no router, no state library; app state lives in `App.tsx` with local `useState`/`useMemo`
 - **MapLibre GL JS** (`maplibre-gl`) — map rendering, imported directly (no React wrapper library)
 - **OpenFreeMap** — free vector tiles, no API key. Style URL is set in `MapView.tsx` (`MAP_STYLE` constant). Currently `positron` (light/minimal). Other options tried: `liberty`, `bright` (more detailed/labeled, warmer colors) — see git history for how to swap and compare styles locally.
-- **Plain CSS** — one `.css` file per component, plus `src/styles/theme.css` for shared variables (colors, radius, shadows, font stack). No CSS-in-JS, no Tailwind.
-- **Icons** — use [Maki](https://labs.mapbox.com/maki-icons/) (`@mapbox/maki`, CC0) for all new icons; no hand-drawn SVGs or emoji. It gets installed in Task 3 of `DESIGN_REVIEW.md`; until then the code still has the old emoji and inline SVGs.
+- **Plain CSS** — one `.css` file per component, plus `src/styles/theme.css` for shared variables (colors, radius, shadows, motion, font stack). No CSS-in-JS, no Tailwind.
+- **Icons** — [Maki](https://labs.mapbox.com/maki-icons/) (`@mapbox/maki`, CC0) is the only icon source; no hand-drawn SVGs or emoji. Icons are imported one by one in `src/icons.ts`. React components use `<MakiIcon>`; map markers use the `MAKI` strings directly.
+- **Font** — Roboto, self-hosted through `@fontsource/roboto` (imported in `main.tsx`).
 - **GitHub Pages + GitHub Actions** — static hosting, auto-deploys on push to `main` (see `.github/workflows/deploy.yml`)
 
 ## Project structure
 
 ```
 src/
-  App.tsx                # Top-level state + layout wiring (selected theater, filters, geolocation)
-  App.css                # Shell layout: flex column (header + main), mobile vs desktop split via media query
-  types.ts                # Movie / Theater / Place / PlaceType shared types
-  index.css               # Just imports styles/theme.css
+  App.tsx                # Top-level state (selected theater, showtime, date, filters, favourites, hover) + layout
+  App.css                # Shell layout: flex column (header + main), mobile vs desktop split, "All theaters" button
+  types.ts               # Movie / Theater / Place / PlaceType / SelectedShow
+  icons.ts               # The Maki icons in use
+  index.css              # Just imports styles/theme.css
 
   data/
-    movie.json             # Single sample movie (title, genre, rating, etc.)
-    theaters.json           # 8 dummy Bengaluru theaters: id, name, area, lat, lng, showtimes, priceRange
-    places.json             # Dummy nearby places: id, theaterId (FK), name, type (restaurant|cafe|parking), lat, lng, rating
+    movie.json           # Single sample movie
+    theaters.json        # 7 dummy Bengaluru theaters: id, name, area, lat, lng, showtimes, priceRange
+    places.json          # 50 dummy places: id, theaterId (FK), name, type (restaurant|cafe|parking), lat, lng, rating
 
   components/
-    Header.tsx / .css       # Top bar: BookMyShow wordmark + movie info strip
-    TheaterList.tsx / .css   # Left panel (desktop) / bottom sheet (mobile): renders TheaterCard list, location status note
-    TheaterCard.tsx / .css   # Single theater row: name, distance, showtimes, price
-    MapView.tsx / .css      # MapLibre map: theater + place markers, popups, flyTo on selection, user location dot
-    FilterChips.tsx / .css  # Floating pill buttons over the map (Food / Cafes / Parking) — toggles place visibility
+    Header.tsx / .css       # Ticket wordmark + movie title, runtime, certificate and genres
+    DateStrip.tsx / .css    # Seven dates starting today
+    TheaterList.tsx / .css  # Left panel (desktop) / draggable bottom sheet (mobile), legend, location note
+    TheaterCard.tsx / .css  # Name, meta line, heart, showtimes, and the end time + nearby places block
+    MapView.tsx / .css      # MapLibre map: theater + place markers, popups, camera, walking ring, user dot
+    FilterChips.tsx / .css  # Food / Cafes / Parking toggles with counts, shown while a theater is selected
+    MakiIcon.tsx            # Renders one icon from icons.ts
     AboutDialog.tsx / .css  # Info button in the header + "not an official app" modal (native <dialog>)
 
   utils/
-    geolocation.ts          # haversineKm() distance calc + useUserLocation() hook (handles permission/fallback)
+    geolocation.ts          # haversineKm(), walkMinutes() and the useUserLocation() hook
+    date.ts                 # Local-time YYYY-MM-DD key
+    useIntro.ts             # State of the opening sequence
+    useReorder.ts           # Slides cards to new places when the list re-sorts
+    useSheetDrag.ts         # Drag and flick for the mobile sheet
 ```
 
 ## Known gotcha: styling map markers
 
-MapLibre positions markers by writing an inline `transform` on the marker element, which overrides any `transform` set on that element in CSS. Put rotation, scale and transitions on a **child** element instead. The current `.map-pin` breaks this rule, which is why the pins look wrong (fixed by Task 3).
+MapLibre positions markers by writing an inline `transform` on the marker element, which overrides any `transform` set on that element in CSS. Put rotation, scale and transitions on a **child** element instead (`.theater-marker-pill`, `.place-marker-dot`).
+
+A theater pin is a pill plus a rotated-square tail. The white outline is a `box-shadow` on both and the drop shadow is a `filter` on the pill, so they follow the whole shape. At city zoom (`.is-far`) the pill becomes a circle; the price and the rest of the chain name collapse with `max-width` rather than `display: none`, so the change can animate.
+
+## Behaviour
+
+- The app opens on the whole city with **no theater selected**: theater pins only, no places, ring or chips.
+- Selecting a theater (card or pin) flies in, tilts (45° desktop, 30° mobile) and spreads a 1 km walking ring; place pins appear as the ring reaches them. `All theaters` or Escape goes back with a flat, animated flight. Escape is ignored while the About modal is open.
+- Choosing a showtime selects its theater and unfolds `Ends around …` and the nearest food, cafe and parking. Changing theater or date clears it. On mobile it also opens the sheet.
+- Availability (green / amber / sold out) is a hash of theater, date and time.
+- **Opening sequence**, once per page load: pins drop and cards rise, nearest first. The delay is written twice and must match (`MapView.css`, `TheaterCard.css`); both read `--i`.
+- A user more than 60 km from central Bengaluru gets distances from the city centre.
+- Favourites are saved in `localStorage` under `bms-map-favourites`.
+- `prefers-reduced-motion` removes movement and keeps short fades (`theme.css`).
 
 ## Data flow (how a click propagates)
 
-1. `App.tsx` loads `theaters.json` + `places.json` as static imports, computes `distanceKm` for every theater via `haversineKm(userCoords, theater)`, sorts the list.
-2. On first load, the **closest** theater is auto-selected (`useEffect` keyed on `sortedTheaters.length`).
-3. Selecting a theater (card click or map pin click) sets `selectedTheaterId` in `App.tsx` → passed down to both `TheaterList` (highlights the card) and `MapView` (flies to it + filters `places.json` to that theater's `theaterId`, respecting the active filter chips).
-4. Filter chips toggle a `Set<PlaceType>` in `App.tsx`; `MapView` only renders place markers whose `type` is in that set.
+1. `App.tsx` loads `theaters.json` + `places.json` as static imports, computes `distanceKm` for every theater and sorts the list.
+2. Selecting a theater sets `selectedTheaterId` → `TheaterList` highlights and scrolls to the card; `MapView` moves the camera and shows that theater's places, filtered by the active chips.
+3. Hovering a card sets `hoveredTheaterId`, which lifts its pin.
+4. `MapView` keeps the first `onSelectTheater` it is given (marker click handlers aren't rebuilt), so that function must only use state setters.
 
 ## Responsive layout strategy
 
-One component tree, no separate mobile/desktop code paths — layout is pure CSS, switched at `900px`:
+One component tree, no separate mobile/desktop code paths — layout is CSS, switched at `900px`:
 
-- **`< 900px` (mobile)**: `TheaterList` is `position: absolute`, bottom-anchored, rounded top corners, collapsed to a ~22vh peek by default; tapping the handle toggles `expanded` (→ 72vh). Map is `position: absolute; inset: 0` behind it.
-- **`>= 900px` (desktop)**: Google Maps-style split view — `TheaterList` becomes a static 400px-wide left column, map fills the rest via flexbox (`App.css` `.app-main` is a flex row).
+- **`< 900px` (mobile)**: `TheaterList` is a `72dvh` sheet translated so that `--sheet-peek` (208px) shows. It drags, flicks or toggles by its handle (`useSheetDrag`). While collapsed the date strip and legend are hidden. Zoom buttons are hidden and the attribution sits above the sheet.
+- **`>= 900px` (desktop)**: split view — the list is a `--panel-width` column, the map fills the rest.
 
-If you add a new overlay element (like `FilterChips`), check both breakpoints — mobile tends to need extra z-index/positioning care since the bottom sheet overlaps the map.
+The sheet's peek height is written in three places that must agree: `--sheet-peek` in `theme.css`, and `SHEET_PEEK` in `MapView.tsx` and `useSheetDrag.ts`.
+
+If you add a new overlay element, check both breakpoints.
 
 ## Known gotcha: MapLibre + Vite production builds
 
@@ -87,7 +104,7 @@ Also note `vite.config.ts` has `worker: { format: 'es' }` and `optimizeDeps: { e
 ```bash
 npm run dev      # local dev server (Vite base path is /bookmyshow-map-app/, matches GitHub Pages)
 npm run build    # tsc -b && vite build -> dist/
-npm run lint     # oxlint (two existing set-state-in-effect warnings are expected)
+npm run lint     # oxlint (one existing set-state-in-effect warning is expected)
 npm run preview  # preview the production build locally
 ```
 
@@ -100,6 +117,6 @@ npm run preview  # preview the production build locally
 ## Likely next changes (and where they'd go)
 
 - **More cities / movies**: extend `src/data/*.json` — no code changes needed unless adding new fields (then also update `src/types.ts`).
-- **New place category** (e.g. "ATM"): add to `PlaceType` in `types.ts`, add a color/icon in `MapView.tsx` (`PLACE_COLORS`, `PLACE_ICONS`), add a chip in `FilterChips.tsx` (`OPTIONS`).
+- **New place category** (e.g. "ATM"): add to `PlaceType` in `types.ts`; import its Maki icon in `icons.ts` under the same key; add a `--color-*` in `theme.css` with matching `.place-*` (`MapView.css`), `.chip-*` (`FilterChips.css`) and `.nearby-*` (`TheaterCard.css`) rules; add its label in `MapView.tsx` (`PLACE_LABELS`), a chip in `FilterChips.tsx` (`OPTIONS`), a count and default filter in `App.tsx`, and it to `PLACE_TYPES` in `TheaterCard.tsx`.
 - **A movie-picker screen before the map**: would introduce routing/state beyond `App.tsx`'s current single-screen model — consider whether it's worth adding a router at that point, or just a simple screen-state toggle given the small scope.
 - **Map style change**: edit `MAP_STYLE` in `MapView.tsx`. Options already evaluated: `positron` (current, minimal), `liberty`, `bright` (both more detailed/labeled).
