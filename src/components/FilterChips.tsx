@@ -1,23 +1,26 @@
 import type { PlaceType } from '../types'
+import MakiIcon from './MakiIcon'
 import './FilterChips.css'
 
 export interface FilterOption {
   key: PlaceType
   label: string
-  dotColor: string
 }
 
 const OPTIONS: FilterOption[] = [
-  { key: 'restaurant', label: 'Food', dotColor: 'var(--color-restaurant)' },
-  { key: 'cafe', label: 'Cafes', dotColor: 'var(--color-cafe)' },
-  { key: 'parking', label: 'Parking', dotColor: 'var(--color-parking)' },
+  { key: 'restaurant', label: 'Food' },
+  { key: 'cafe', label: 'Cafes' },
+  { key: 'parking', label: 'Parking' },
 ]
 
 export default function FilterChips({
   active,
+  counts,
   onToggle,
 }: {
   active: Set<PlaceType>
+  /** Places near the selected theater, whether or not they are shown */
+  counts: Record<PlaceType, number>
   onToggle: (key: PlaceType) => void
 }) {
   return (
@@ -28,12 +31,12 @@ export default function FilterChips({
           <button
             key={opt.key}
             type="button"
-            className={`chip${isActive ? ' chip-active' : ''}`}
+            className={`chip chip-${opt.key}${isActive ? ' chip-active' : ''}`}
             onClick={() => onToggle(opt.key)}
             aria-pressed={isActive}
           >
-            <span className="chip-dot" style={{ background: opt.dotColor }} />
-            {opt.label}
+            <MakiIcon name={opt.key} />
+            {opt.label} <span className="chip-count">{counts[opt.key]}</span>
           </button>
         )
       })}

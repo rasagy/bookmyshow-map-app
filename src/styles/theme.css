@@ -1,30 +1,36 @@
 :root {
   --bms-red: #f84464;
-  --bms-red-dark: #c21f3f;
-  --bms-ink: #111827;
-  --bms-grey: #6b7280;
-  --bms-grey-light: #9ca3af;
+  --bms-red-dark: #d92b4b;
+  --bms-ink: #2d2d2d;
+  --bms-grey: #666666;
+  --bms-grey-light: #a5a5a5;
   --bms-bg: #ffffff;
-  --bms-bg-soft: #f6f6f8;
-  --bms-border: #e5e7eb;
+  --bms-bg-soft: #f3f5f9;
+  --bms-border: #d9dce5;
   --bms-shadow: 0 2px 10px rgba(17, 24, 39, 0.08);
   --bms-shadow-lg: 0 8px 28px rgba(17, 24, 39, 0.16);
-  --bms-radius: 12px;
-  --bms-radius-sm: 8px;
-  --bms-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --bms-radius: 8px;
+  --bms-radius-sm: 4px;
+  --bms-font: Roboto, -apple-system, "Segoe UI", Arial, sans-serif;
 
-  --color-restaurant: #f59e0b;
-  --color-cafe: #8b5cf6;
-  --color-parking: #0ea5e9;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --color-restaurant: #c2410c;
+  --color-cafe: #7c3aed;
+  --color-parking: #0369a1;
   --color-theater: var(--bms-red);
 
-  --bms-green: #4caf50;
+  --bms-green: #1ea83c;
   --bms-green-dark: #2e7d32;
   --bms-green-soft: #e8f5e9;
-  --bms-amber: #f59e0b;
+  --bms-amber: #f0ad00;
   --bms-amber-dark: #b45309;
   --bms-amber-soft: #fef3c7;
   --bms-red-soft: #fde2e7;
+  --panel-width: 400px;
+  --sheet-peek: 208px;
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 * {
@@ -45,4 +51,16 @@ body {
 
 button {
   font-family: inherit;
+}
+
+.maki { display: inline-flex; flex-shrink: 0; }
+.maki svg { display: block; width: 15px; height: 15px; fill: currentColor; }
+
+:focus-visible { outline: 2px solid var(--bms-red-dark); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-property: opacity, color, background-color, border-color !important;
+  }
 }

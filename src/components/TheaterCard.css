@@ -5,7 +5,7 @@
   background: var(--bms-bg);
   border: 1px solid var(--bms-border);
   border-radius: var(--bms-radius);
-  padding: 12px 14px;
+  padding: 12px;
   cursor: pointer;
   font-family: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -15,12 +15,8 @@
   border-color: var(--bms-grey-light);
 }
 
-.theater-card:focus-visible {
-  outline: 2px solid var(--bms-red);
-  outline-offset: 2px;
-}
-
-.theater-card-selected {
+.theater-card-selected,
+.theater-card-selected:hover {
   border-color: var(--bms-red);
   box-shadow: 0 0 0 1px var(--bms-red);
 }
@@ -33,18 +29,29 @@
 
 .theater-logo {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--bms-radius-sm);
-  background: var(--bms-bg-soft);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--bms-bg);
   border: 1px solid var(--bms-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: var(--bms-red-dark);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--bms-ink);
+}
+
+.theater-logo[data-chain='PVR'] {
+  color: #b98900;
+}
+
+.theater-logo[data-chain='INOX'] {
+  color: #1d4f91;
+}
+
+.theater-logo[data-chain='Cinepolis'] {
+  color: #0b63b0;
 }
 
 .theater-heading {
@@ -52,45 +59,43 @@
   min-width: 0;
 }
 
-.theater-name-row {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.theater-name-row h3 {
+.theater-heading h3 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 700;
+  display: flex;
+}
+
+.theater-name {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bms-ink);
+  font-size: 15px;
+  font-weight: 500;
   line-height: 1.3;
-}
-
-.theater-chain {
-  font-weight: 800;
-}
-
-.info-icon {
-  flex-shrink: 0;
-  font-size: 11px;
-  color: var(--bms-grey-light);
-  cursor: help;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .theater-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   margin-top: 2px;
   font-size: 12px;
   color: var(--bms-grey);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .theater-distance {
-  font-weight: 700;
-  color: var(--bms-red);
+  font-weight: 500;
+  color: var(--bms-ink);
 }
 
-.meta-dot {
+.meta-sep {
+  margin: 0 5px;
   color: var(--bms-grey-light);
 }
 
@@ -99,8 +104,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
+  /* the hit area spills into the card's padding, so the card stays the same height */
+  margin: -6px -8px -6px -6px;
   padding: 0;
   border: none;
   background: none;
@@ -108,84 +115,151 @@
   cursor: pointer;
 }
 
+.favorite-btn .maki svg { width: 20px; height: 20px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.1; }
+.favorite-btn-active .maki svg { fill: currentColor; }
+
+.favorite-btn-pop .maki {
+  animation: heart-pop 0.25s var(--ease-out);
+}
+
+@keyframes heart-pop {
+  50% { transform: scale(1.25); }
+}
+
 .favorite-btn-active {
   color: var(--bms-red);
 }
 
-.theater-actions-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.action-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--bms-grey);
-  background: var(--bms-bg-soft);
-  border: 1px solid var(--bms-border);
-  border-radius: var(--bms-radius-sm);
-  padding: 4px 8px;
-  font-family: inherit;
-  cursor: pointer;
-}
-
 .theater-showtimes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   margin-top: 10px;
 }
 
 .showtime-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--bms-ink);
-  border: 1px solid var(--bms-border);
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--status);
   border-left-width: 4px;
-  border-radius: 2px;
-  padding: 4px 6px 4px 7px;
+  border-radius: 3px;
+  background: var(--bms-bg);
+  color: var(--bms-grey);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .showtime-available {
-  border-color: var(--bms-green);
-  border-left-color: var(--bms-green);
+  --status: var(--bms-green);
 }
 
 .showtime-filling {
-  border-color: var(--bms-amber);
-  border-left-color: var(--bms-amber);
+  --status: var(--bms-amber);
 }
 
 .showtime-soldout {
-  border-color: var(--bms-red);
-  border-left-color: var(--bms-red);
+  --status: var(--bms-border);
+  text-decoration: line-through;
 }
 
-.showtime-lang {
-  font-size: 9px;
-  font-weight: 700;
-  border-radius: 4px;
-  padding: 1px 4px;
+.showtime-pill:disabled {
+  cursor: default;
 }
 
-.showtime-available .showtime-lang {
-  color: var(--bms-green-dark);
-  background: var(--bms-green-soft);
+.showtime-pill:enabled:hover {
+  background: color-mix(in srgb, var(--status) 10%, white);
 }
 
-.showtime-filling .showtime-lang {
-  color: var(--bms-amber-dark);
-  background: var(--bms-amber-soft);
+.showtime-pill[aria-pressed='true'],
+.showtime-pill[aria-pressed='true']:hover {
+  background: var(--status);
+  color: #fff;
 }
 
-.showtime-soldout .showtime-lang {
-  color: var(--bms-red-dark);
-  background: var(--bms-red-soft);
+.showtime-pill:enabled:active {
+  transform: scale(0.97);
+}
+
+.card-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+}
+
+.card-details[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-duration: 0.24s;
+}
+
+.card-details > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.card-details-body {
+  padding-top: 10px;
+  font-size: 12px;
+  color: var(--bms-grey);
+}
+
+.card-details-body p {
+  margin: 0;
+}
+
+.card-details-body .end-time {
+  color: var(--bms-ink);
+}
+
+.card-details-body .nearby-title {
+  margin: 8px 0 4px;
+}
+
+.nearby-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nearby-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nearby-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--bms-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nearby-restaurant {
+  color: var(--color-restaurant);
+}
+
+.nearby-cafe {
+  color: var(--color-cafe);
+}
+
+.nearby-parking {
+  color: var(--color-parking);
+}
+
+/* Opening sequence. The delay must match the pins' delay in MapView.css. */
+[data-intro='pending'] .theater-card { opacity: 0; }
+[data-intro='playing'] .theater-card {
+  animation: card-in 0.42s var(--ease-out) backwards;
+  animation-delay: calc(120ms + var(--i) * 60ms);
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(16px); }
 }

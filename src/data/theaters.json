@@ -1,7 +1,7 @@
 [
   {
     "id": "t1",
-    "name": "PVR: Forum Mall, Koramangala",
+    "name": "PVR: Nexus (Formerly Forum), Koramangala",
     "area": "Koramangala",
     "lat": 12.9345,
     "lng": 77.6115,
@@ -61,14 +61,5 @@
     "lng": 77.5712,
     "showtimes": ["9:45 AM", "1:00 PM", "4:15 PM", "7:45 PM"],
     "priceRange": "₹170 - ₹390"
-  },
-  {
-    "id": "t8",
-    "name": "PVR: Nexus Mall, Koramangala",
-    "area": "Koramangala",
-    "lat": 12.9352,
-    "lng": 77.6101,
-    "showtimes": ["11:15 AM", "2:30 PM", "6:15 PM", "9:50 PM"],
-    "priceRange": "₹230 - ₹500"
   }
 ]

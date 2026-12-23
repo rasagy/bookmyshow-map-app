@@ -15,6 +15,39 @@
   margin: 0;
 }
 
+.heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.showtime-legend {
+  display: flex;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--bms-grey);
+  white-space: nowrap;
+}
+
+.showtime-legend span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.showtime-legend span::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bms-green);
+}
+
+.showtime-legend .legend-filling::before {
+  background: var(--bms-amber);
+}
+
 .location-note {
   font-size: 12px;
   color: var(--bms-grey);
@@ -29,14 +62,14 @@
   background: none;
   border: none;
   padding: 0;
-  color: var(--bms-red);
+  color: var(--bms-red-dark);
   font-weight: 700;
   font-size: 12px;
   cursor: pointer;
-  text-decoration: underline;
 }
 
 .theater-list-scroll {
+  position: relative;
   flex: 1;
   overflow-y: auto;
   display: flex;
@@ -57,14 +90,36 @@
     right: 0;
     bottom: 0;
     border-radius: 18px 18px 0 0;
-    box-shadow: 0 -4px 24px rgba(17, 24, 39, 0.18);
-    max-height: 22vh;
-    transition: max-height 0.25s ease;
     z-index: 15;
+    height: 72dvh;
+    transform: translateY(calc(100% - var(--sheet-peek)));
+    transition: transform 0.36s var(--ease-drawer);
+    touch-action: none;
+    /* the solid part fills the gap when the sheet is pulled past its top */
+    box-shadow: 0 24px 0 var(--bms-bg-soft), 0 -4px 24px rgba(0, 0, 0, 0.18);
   }
 
   .theater-list-panel.expanded {
-    max-height: 72vh;
+    transform: none;
+    touch-action: auto;
+  }
+
+  .theater-list-panel:not(.expanded) .theater-list-scroll {
+    overflow: hidden;
+  }
+
+  [data-sheet-grip] {
+    touch-action: none;
+  }
+
+  [data-sheet-grip],
+  .theater-list-panel:not(.expanded) {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sheet-handle {
+    width: 100%;
   }
 
   .sheet-handle {
@@ -74,6 +129,11 @@
     background: none;
     border: none;
     flex-shrink: 0;
+  }
+
+  .theater-list-panel:not(.expanded) .date-strip,
+  .theater-list-panel:not(.expanded) .showtime-legend {
+    display: none;
   }
 
   .sheet-handle-bar {
@@ -88,7 +148,7 @@
 @media (min-width: 900px) {
   .theater-list-panel {
     position: relative;
-    width: 400px;
+    width: var(--panel-width);
     flex-shrink: 0;
     height: 100%;
     border-right: 1px solid var(--bms-border);

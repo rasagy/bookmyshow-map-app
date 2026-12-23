@@ -10,34 +10,67 @@
 }
 
 .chip {
+  --chip-height: 36px;
+  --count-size: 26px;
   display: flex;
   align-items: center;
   gap: 6px;
+  height: var(--chip-height);
+  /* the same gap above, below and right of the count, less the 1px border,
+     so its centre sits on the centre of the chip's rounded end */
+  padding: 0 calc((var(--chip-height) - var(--count-size)) / 2 - 1px) 0 14px;
   background: var(--bms-bg);
   border: 1px solid var(--bms-border);
   border-radius: 999px;
-  padding: 7px 14px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--bms-grey);
   box-shadow: var(--bms-shadow);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s var(--ease-out);
 }
 
 .chip:hover {
   background: var(--bms-bg-soft);
 }
 
-.chip-active {
-  color: var(--bms-ink);
-  border-color: var(--bms-ink);
-  background: var(--bms-bg);
+.chip:active {
+  transform: scale(0.96);
 }
 
-.chip-dot {
-  width: 9px;
-  height: 9px;
+.chip-restaurant {
+  --chip: var(--color-restaurant);
+}
+
+.chip-cafe {
+  --chip: var(--color-cafe);
+}
+
+.chip-parking {
+  --chip: var(--color-parking);
+}
+
+.chip-active,
+.chip-active:hover {
+  background: var(--chip);
+  border-color: transparent;
+  color: #fff;
+}
+
+.chip-count {
+  display: grid;
+  place-items: center;
+  width: var(--count-size);
+  height: var(--count-size);
+  box-sizing: border-box;
+  border: 1px solid var(--bms-border);
   border-radius: 50%;
-  flex-shrink: 0;
+  background: #fff;
+  font-weight: 700;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip-active .chip-count {
+  border-color: transparent;
+  color: var(--chip);
 }
