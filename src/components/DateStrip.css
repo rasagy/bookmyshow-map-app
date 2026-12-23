@@ -1,0 +1,39 @@
+.date-strip {
+  display: flex;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  background: var(--bms-bg);
+  border-bottom: 1px solid var(--bms-border);
+}
+
+.date-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--bms-ink);
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.date-tile strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.date-tile:hover {
+  background: var(--bms-bg-soft);
+}
+
+.date-tile[aria-pressed='true'] {
+  background: var(--bms-red-dark);
+  color: #fff;
+}

@@ -34,10 +34,12 @@ function bookingStatus(key: string): BookingStatus {
 
 export default function TheaterCard({
   theater,
+  selectedDate,
   isSelected,
   onSelect,
 }: {
   theater: Theater
+  selectedDate: string
   isSelected: boolean
   onSelect: () => void
 }) {
@@ -124,7 +126,7 @@ export default function TheaterCard({
 
       <div className="theater-showtimes">
         {theater.showtimes.map((t) => {
-          const status = bookingStatus(`${theater.id}-${t}`)
+          const status = bookingStatus(`${theater.id}-${selectedDate}-${t}`)
           return (
             <span key={t} className={`showtime-pill showtime-${status}`}>
               <span className="showtime-time">{t}</span>

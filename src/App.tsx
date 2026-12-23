@@ -8,6 +8,7 @@ import Header from './components/Header'
 import TheaterList from './components/TheaterList'
 import MapView from './components/MapView'
 import FilterChips from './components/FilterChips'
+import { toDateKey } from './utils/date'
 import './App.css'
 
 const theaters = theatersData as Theater[]
@@ -27,6 +28,7 @@ export default function App() {
     new Set(['restaurant', 'cafe', 'parking']),
   )
   const [expanded, setExpanded] = useState(false)
+  const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()))
   const [hoveredTheaterId] = useState<string | null>(null)
 
   // Escape goes back to all theaters, unless it's meant for the About modal
@@ -63,6 +65,8 @@ export default function App() {
         <TheaterList
           theaters={sortedTheaters}
           selectedId={selectedTheaterId}
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
           onSelect={(id) => {
             setSelectedTheaterId(id)
             setExpanded(false)

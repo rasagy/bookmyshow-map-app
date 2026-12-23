@@ -75,6 +75,10 @@
     flex-shrink: 0;
   }
 
+  .theater-list-panel:not(.expanded) .date-strip {
+    display: none;
+  }
+
   .sheet-handle-bar {
     width: 36px;
     height: 4px;

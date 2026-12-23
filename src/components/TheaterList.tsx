@@ -1,11 +1,14 @@
 import type { LocationStatus } from '../utils/geolocation'
 import type { Theater } from '../types'
+import DateStrip from './DateStrip'
 import TheaterCard from './TheaterCard'
 import './TheaterList.css'
 
 export default function TheaterList({
   theaters,
   selectedId,
+  selectedDate,
+  onSelectDate,
   onSelect,
   expanded,
   onToggleExpanded,
@@ -14,6 +17,8 @@ export default function TheaterList({
 }: {
   theaters: Theater[]
   selectedId: string | null
+  selectedDate: string
+  onSelectDate: (date: string) => void
   onSelect: (id: string) => void
   expanded: boolean
   onToggleExpanded: () => void
@@ -26,6 +31,8 @@ export default function TheaterList({
         <span className="sheet-handle-bar" />
       </button>
 
+      <DateStrip selected={selectedDate} onSelect={onSelectDate} />
+
       <div className="theater-list-heading">
         <h2>Theaters near you</h2>
         <LocationNote status={locationStatus} onRequestLocation={onRequestLocation} />
@@ -36,6 +43,7 @@ export default function TheaterList({
           <TheaterCard
             key={t.id}
             theater={t}
+            selectedDate={selectedDate}
             isSelected={t.id === selectedId}
             onSelect={() => onSelect(t.id)}
           />
