@@ -10,11 +10,15 @@
 }
 
 .chip {
+  --chip-height: 36px;
+  --count-size: 26px;
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 14px;
+  height: var(--chip-height);
+  /* the same gap above, below and right of the count, less the 1px border,
+     so its centre sits on the centre of the chip's rounded end */
+  padding: 0 calc((var(--chip-height) - var(--count-size)) / 2 - 1px) 0 14px;
   background: var(--bms-bg);
   border: 1px solid var(--bms-border);
   border-radius: 999px;
@@ -51,4 +55,20 @@
   background: var(--chip);
   border-color: transparent;
   color: #fff;
+}
+
+.chip-count {
+  display: grid;
+  place-items: center;
+  width: var(--count-size);
+  height: var(--count-size);
+  border-radius: 50%;
+  background: var(--bms-grey);
+  color: #fff;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.chip-active .chip-count {
+  background: #fff;
+  color: var(--chip);
 }

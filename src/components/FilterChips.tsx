@@ -36,7 +36,7 @@ export default function FilterChips({
             aria-pressed={isActive}
           >
             <MakiIcon name={opt.key} />
-            {opt.label} {counts[opt.key]}
+            {opt.label} <span className="chip-count">{counts[opt.key]}</span>
           </button>
         )
       })}
