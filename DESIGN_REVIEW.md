@@ -82,16 +82,22 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 --color-parking: #0369a1;
 --panel-width: 400px;
 --sheet-peek: 208px;
---ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+--ease-out: cubic-bezier(0.23, 1, 0.32, 1);       /* things entering, leaving or responding */
+--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);   /* things moving across the screen */
+--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* the mobile sheet */
 ```
 
 - Replace every `font-weight: 800` and `600` in `src/components/*.css` with `700` or `500` respectively.
-- At the end of `theme.css`, add a global focus ring and a reduced-motion rule:
+- At the end of `theme.css`, add a global focus ring and a reduced-motion rule, which removes movement but keeps short fades:
 
 ```css
 :focus-visible { outline: 2px solid var(--bms-red-dark); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-property: opacity, color, background-color, border-color !important;
+  }
 }
 ```
 
@@ -124,6 +130,19 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
   - Add `const [hoveredTheaterId, setHoveredTheaterId] = useState<string | null>(null)`.
   - Pass `hoveredTheaterId={hoveredTheaterId}` and `userCoords={status === 'granted' ? coords : null}` to `MapView`.
   - Render `<FilterChips>` only when `selectedTheaterId` is set.
+- Add to `App.css`, so the chips (and Task 4's button) don't just snap in:
+
+```css
+.filter-chips,
+.all-theaters {
+  transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+}
+@starting-style {
+  .filter-chips,
+  .all-theaters { opacity: 0; transform: translateY(-6px); }
+}
+```
+
 - Fixes F1, F2 and F8.
 
 **How it should behave** (Appendices D and E already do all of this; don't change the timings):
@@ -134,12 +153,15 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
 | Select a theater | The camera flies in and tilts over 1.1s: 45° on desktop, 30° on mobile. No 3D buildings. It frames the full 1 km around the theater. |
 | Camera lands | A soft red circle spreads from the theater to 1 km over 0.9s, fast then slowing. |
 | Ring passes a place | That place's pin pops in, so the nearest appear first. |
-| Toggle a filter | Pins appear or disappear straight away. The ring does not replay. |
-| Deselect, or pick another theater | The ring and place pins vanish at once and the camera moves on. Deselecting also flattens the tilt. |
+| Turn a filter off | Its pins fade out over 120ms. The other pins don't move or replay. |
+| Turn a filter on | Its pins pop back in. The ring does not replay. |
+| Click a place pin | Its popup grows from the pin over 150ms. |
+| Deselect, or pick another theater | The ring disappears, the place pins fade out, and the camera moves on. Deselecting also flattens the tilt. |
 
 **Check:**
 - On load all 7 theaters are visible on the map. On desktop they are white labels such as "PVR ₹220"; on mobile, small circles.
 - Click a card: the map flies in and tilts, and that label turns red and grows. Then the ring spreads and the round icon pins pop in, nearest first. The whole ring fits on screen at both sizes.
+- Turn off Food: only the orange pins fade out, and the others stay perfectly still.
 - Click a second card while the map is still flying: only the second theater ends up with a ring and pins.
 - The place pins show Maki's fork and knife, cup and P in white, upright and centred.
 - Click a place pin: the popup reads like `Food · 7 min walk · ★ 4.4`, always with one decimal.
@@ -153,7 +175,7 @@ The split layout, the Positron basemap, the coloured left bar on showtimes, dist
   - granted: `Sorted by distance from you`
   - far: `You're outside Bengaluru. Distances are from the city centre.`
   - denied or unsupported: `Distances from city centre ·` then a button `Use my location`
-- When a theater is selected, show an `All theaters` button at the top right of the map: white, 36px high, radius 8px, `--bms-shadow`. It sets `selectedTheaterId` to `null`. Pressing Escape does the same. On mobile, put it at `top: 60px; right: 12px`, below the filter chips, because they don't fit side by side at 375px.
+- When a theater is selected, show an `All theaters` button (class `all-theaters`) at the top right of the map: white, 36px high, radius 8px, `--bms-shadow`. It sets `selectedTheaterId` to `null`. Pressing Escape does the same. On mobile, put it at `top: 60px; right: 12px`, below the filter chips, because they don't fit side by side at 375px.
 
 **Check:** override the browser location to Mumbai (19.07, 72.87): the "outside Bengaluru" message appears and no distance is above 30 km. Select a theater, then press Escape: the map returns to all 7 theaters and the chips disappear.
 
@@ -224,34 +246,65 @@ clip-path: polygon(0 8%,12% 0,24% 8%,36% 0,50% 8%,64% 0,76% 8%,88% 0,100% 8%,100
 
 - Keep `selectedShow: { theaterId: string; time: string } | null` in `App.tsx`. Clicking a showtime selects its theater and stores the show; clicking it again clears the show. Changing theater or date also clears it.
 - Selected showtime: filled with its status colour and `--bms-ink` text.
-- When the selected card has a selected show, add a line below the times: `Ends around 7:18 PM`, 12px ink. Compute it from the start time plus the runtime parsed from `movie.duration`, wrapping past midnight.
-- Below that, on the selected card only, add a `Before or after` row listing that theater's nearest food, cafe and parking: icon (`<MakiIcon name={place.type} />` in the category colour), name, `7 min`. One row each, 12px. This ignores the filter chips.
+- When the selected card has a selected show, show a line below the times: `Ends around 7:18 PM`, 12px ink. Compute it from the start time plus the runtime parsed from `movie.duration`, wrapping past midnight.
+- Below that, show a `Before or after` row listing that theater's nearest food, cafe and parking: icon (`<MakiIcon name={place.type} />` in the category colour), name, `7 min`. One row each, 12px. This ignores the filter chips.
+- Put the end time and the `Before or after` rows together in one block that unfolds when a showtime is chosen and folds when it is cleared. It stays closed until then, even on the selected card:
 
-**Check:** selecting 5:00 PM shows `Ends around 7:18 PM`, and 9:45 PM shows `Ends around 12:03 AM`. Only one card is ever expanded, and its nearby rows match its map pins.
+```tsx
+<div className="card-details" data-open={isOpen} inert={!isOpen}>
+  <div>{/* end time and nearby rows */}</div>
+</div>
+```
+
+```css
+.card-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+}
+.card-details[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-duration: 0.24s;
+}
+.card-details > div { min-height: 0; overflow: hidden; }
+```
+
+  Put any spacing inside the inner `<div>`, or a gap stays visible when it is closed. Keep the last chosen time in state in the card, so the text doesn't go blank while it folds.
+- On mobile, choosing a showtime opens the sheet, because the details would otherwise be below the screen. Selecting only a theater still closes it.
+
+**Check:** selecting 5:00 PM shows `Ends around 7:18 PM`, and 9:45 PM shows `Ends around 12:03 AM`. Only one card is ever expanded, and its nearby rows match its map pins. The block opens and closes smoothly, and the cards below move with it instead of jumping.
 
 ### Task 10. Keep the list and map in step
-**Files:** `App.tsx`, `TheaterList.tsx`, `TheaterCard.tsx`
+**Files:** new `src/utils/useReorder.ts`, `App.tsx`, `TheaterList.tsx`, `TheaterCard.tsx`
 
 - Card `onMouseEnter` and `onMouseLeave` set `hoveredTheaterId`. The styles already exist in Appendix E.
 - Set `position: relative` on `.theater-list-scroll`, give it a ref, and give each card a `data-theater-id`. When `selectedId` changes, scroll that card into view inside the list only. Don't use `scrollIntoView`, which can also shift the page behind the mobile sheet:
 
 ```ts
 useEffect(() => {
-  const list = listRef.current
-  const card = list?.querySelector<HTMLElement>(`[data-theater-id="${selectedId}"]`)
-  if (!list || !card) return
-  const top = card.offsetTop - 4
-  const isMobile = window.matchMedia('(max-width: 899px)').matches
-  const isVisible =
-    top >= list.scrollTop &&
-    card.offsetTop + card.offsetHeight <= list.scrollTop + list.clientHeight
-  if (isMobile || !isVisible) list.scrollTo({ top, behavior: 'smooth' })
+  // Wait for card details to finish folding (240ms), because that moves the cards
+  const timer = setTimeout(() => {
+    const list = listRef.current
+    const card = list?.querySelector<HTMLElement>(`[data-theater-id="${selectedId}"]`)
+    if (!list || !card) return
+    const top = card.offsetTop - 4
+    const isMobile = window.matchMedia('(max-width: 899px)').matches
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isVisible =
+      top >= list.scrollTop &&
+      card.offsetTop + card.offsetHeight <= list.scrollTop + list.clientHeight
+    if (isMobile || !isVisible) list.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
+  }, 260)
+  return () => clearTimeout(timer)
 }, [selectedId])
 ```
 
+- When the user's location arrives after the page has loaded, the distances change and the list re-sorts. Make the cards slide to their new places instead of jumping: create `useReorder.ts` from **Appendix H** and call `useReorder(listRef, theaters.map((t) => t.id).join(), true)` in `TheaterList`.
 - Fixes F7.
 
-**Check:** hovering a card lifts its map label. With the list scrolled to the top, click the Royal Meenakshi pin: its card scrolls fully into view.
+**Check:** hovering a card lifts its map label. With the list scrolled to the top, click the Royal Meenakshi pin: its card scrolls fully into view. For the re-sort, load with location denied, run `navigator.geolocation.getCurrentPosition = (cb) => cb({ coords: { latitude: 12.9, longitude: 77.6 } })` in the console, then click `Use my location`: Royal Meenakshi slides to the top and the other cards slide down.
 
 ---
 
@@ -268,17 +321,22 @@ useEffect(() => {
 .theater-list-panel {
   height: 72dvh;
   transform: translateY(calc(100% - var(--sheet-peek)));
-  transition: transform 0.32s var(--ease-out);
+  transition: transform 0.36s var(--ease-drawer);
   touch-action: none;
+  /* the solid part fills the gap when the sheet is pulled past its top */
+  box-shadow: 0 24px 0 var(--bms-bg-soft), 0 -4px 24px rgba(0, 0, 0, 0.18);
 }
 .theater-list-panel.expanded { transform: none; touch-action: auto; }
 .theater-list-panel:not(.expanded) .theater-list-scroll { overflow: hidden; }
 [data-sheet-grip] { touch-action: none; }
+[data-sheet-grip],
+.theater-list-panel:not(.expanded) { user-select: none; -webkit-user-select: none; }
+.sheet-handle { width: 100%; }
 ```
 
 - In `App.css`, add `height: 100dvh` after `100vh`.
 
-**Check:** at 375×812 the collapsed sheet shows the first card **including its showtimes**. Dragging or flicking up opens it, dragging the header down closes it, the list scrolls when open, and a drag never selects a card.
+**Check:** at 375×812 the collapsed sheet shows the first card **including its showtimes**. Dragging or flicking up opens it, dragging the header down closes it, the list scrolls when open, and a drag never selects a card. Pulling past either end gives a little (24px at most) and springs back, without showing the map underneath.
 
 ### Task 12. Badge, attribution and controls
 **Files:** `ConceptBadge.css`, `MapView.css`
@@ -331,7 +389,7 @@ useEffect(() => {
 The theater pins drop onto the map from nearest to farthest while the matching cards rise in the same order. It shows, before anyone clicks, that the list and the map are the same theaters. It plays once per page load, starts within about a second and lasts about a second.
 
 - In `App.tsx`, call `const { intro, start } = useIntro()`. Pass `intro={intro}` and `onReady={start}` to `MapView`, and `intro={intro}` to `TheaterList`. The map side is already in Appendices D and E.
-- In `TheaterList`, put `data-intro={intro}` on `.theater-list-scroll` and pass each card its `index`.
+- In `TheaterList`, put `data-intro={intro}` on `.theater-list-scroll` and pass each card its `index`. Change `useReorder`'s last argument to `intro === 'done'`, so a re-sort can't collide with the opening.
 - In `TheaterCard`, set `style={{ '--i': index } as React.CSSProperties}` on the root element.
 - Add to `TheaterCard.css`. The delay must stay identical to the pins' delay in `MapView.css`:
 
@@ -352,7 +410,7 @@ The theater pins drop onto the map from nearest to farthest while the matching c
 - Reload: each card and its pin arrive together, nearest first.
 - In the Network panel, block `tiles.openfreemap.org` and reload: cards and pins still appear within about 2 seconds, even with no map behind them. Unblock it afterwards.
 - Change the date, then select and deselect a theater: the sequence does not replay.
-- With reduced motion on, reload and select a theater: cards, pins, ring and places all appear without animating.
+- With reduced motion on, reload and select a theater: cards, pins, ring and places all appear without moving. Short fades are fine.
 
 ### Task 16. Page details and docs
 **Files:** `index.html`, `public/favicon.svg`, `public/icons.svg`, `CLAUDE.md`, `DESIGN_DECISIONS.md`
@@ -374,7 +432,7 @@ The theater pins drop onto the map from nearest to farthest while the matching c
 - [ ] At 899px and 900px wide, the layout switches cleanly with no overlaps.
 - [ ] Keyboard only: every control is reachable with a visible focus ring.
 - [ ] Selecting a theater feels like one continuous move: fly, tilt, ring, pins.
-- [ ] With reduced motion on, nothing animates noticeably.
+- [ ] With reduced motion on, nothing moves or scales. Short fades are fine.
 - [ ] The concept badge is visible at all times.
 - [ ] Next to the reference screenshot, the wordmark, date tile, card and showtimes look like the same product.
 
@@ -388,7 +446,7 @@ Search, sign-in, the category navigation, price and time filters, and seat booki
 
 ## Appendices
 
-Appendices B to E and G were run in a test copy of this app on desktop and mobile, including the tilt, ring and opening sequence. Appendix F (the draggable sheet) was only compiled, and reduced motion wasn't tested, so don't skip those checks.
+All the appendix code was run in a test copy of this app on desktop and mobile, including dragging the sheet with a mouse and a simulated reduced-motion setting. It has not been tried on a real phone.
 
 ### Appendix A. `src/data/places.json`
 
@@ -496,6 +554,7 @@ const SHEET_PEEK = 208 // keep in sync with --sheet-peek in theme.css
 
 const RING_KM = 1
 const RING_MS = 900
+const PLACE_FADE_MS = 120 // keep in sync with .is-out in MapView.css
 const RING_SOURCE = 'walk-ring'
 
 const PLACE_LABELS: Record<Place['type'], string> = {
@@ -549,7 +608,9 @@ export default function MapView({
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const theaterMarkersRef = useRef<Map<string, maplibregl.Marker>>(new Map())
-  const placeMarkersRef = useRef<{ km: number; marker: maplibregl.Marker }[]>([])
+  const placeMarkersRef = useRef(
+    new Map<string, { km: number; marker: maplibregl.Marker }>(),
+  )
   // The walking ring around the selected theater, and how far it has spread
   const ringRef = useRef<{ center: Coords; km: number } | null>(null)
 
@@ -736,13 +797,25 @@ export default function MapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedTheaterId, selectedTheaterId ? null : userCoords])
 
-  // Nearby place markers
+  // Nearby place markers. Only touch what changed, so toggling one filter
+  // doesn't make the other pins pop in again.
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
+    const markers = placeMarkersRef.current
     const theater = theaters.find((t) => t.id === selectedTheaterId)
 
+    const wanted = new Set(places.map((p) => p.id))
+    markers.forEach(({ marker }, id) => {
+      if (wanted.has(id)) return
+      markers.delete(id)
+      marker.getPopup()?.remove()
+      marker.getElement().classList.add('is-out')
+      setTimeout(() => marker.remove(), PLACE_FADE_MS)
+    })
+
     places.forEach((place) => {
+      if (markers.has(place.id)) return
       const el = document.createElement('button')
       el.type = 'button'
       el.className = 'place-marker'
@@ -750,11 +823,11 @@ export default function MapView({
       el.innerHTML = `<span class="place-marker-dot place-${place.type}">${MAKI[place.type]}</span>`
 
       const walk = theater ? ` · ${walkMinutes(theater, place)} min walk` : ''
-      const popup = new maplibregl.Popup({ offset: 32, closeButton: false, className: 'place-popup' })
+      const popup = new maplibregl.Popup({ offset: 20, closeButton: false, className: 'place-popup' })
         .setHTML(
           `<strong>${place.name}</strong><span>${PLACE_LABELS[place.type]}${walk} · ★ ${place.rating.toFixed(1)}</span>`,
         )
-      placeMarkersRef.current.push({
+      markers.set(place.id, {
         km: theater ? haversineKm(theater, place) : 0,
         marker: new maplibregl.Marker({ element: el, anchor: 'center' })
           .setLngLat([place.lng, place.lat])
@@ -765,13 +838,17 @@ export default function MapView({
     // If the ring is already open (a filter was toggled), show them straight away.
     // The frame in between lets the pop-in transition run.
     const frame = requestAnimationFrame(drawRing)
-    return () => {
-      cancelAnimationFrame(frame)
-      placeMarkersRef.current.forEach(({ marker }) => marker.remove())
-      placeMarkersRef.current = []
-    }
+    return () => cancelAnimationFrame(frame)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [places])
+
+  useEffect(() => {
+    const markers = placeMarkersRef.current
+    return () => {
+      markers.forEach(({ marker }) => marker.remove())
+      markers.clear()
+    }
+  }, [])
 
   // User location: only drawn when it is real
   useEffect(() => {
@@ -895,6 +972,12 @@ export default function MapView({
 .place-marker { pointer-events: none; }
 .place-marker.is-in { pointer-events: auto; }
 .place-marker.is-in .place-marker-dot { opacity: 1; transform: none; }
+.place-marker.is-out { pointer-events: none; }
+.place-marker.is-out .place-marker-dot {
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.12s var(--ease-out);
+}
 
 /* Opening sequence: hidden until it starts, then nearest theater first */
 .map-view[data-intro='pending'] .theater-marker-pill,
@@ -930,6 +1013,19 @@ export default function MapView({
   font: 400 12px/1.4 var(--bms-font);
   color: var(--bms-grey);
 }
+/* Grow from the pin. MapLibre owns the transform on the popup itself. */
+.place-popup .maplibregl-popup-content {
+  transform-origin: 50% 100%;
+  transition: opacity 0.15s var(--ease-out), transform 0.15s var(--ease-out);
+}
+.place-popup.maplibregl-popup-anchor-top .maplibregl-popup-content { transform-origin: 50% 0; }
+.place-popup.maplibregl-popup-anchor-left .maplibregl-popup-content { transform-origin: 0 50%; }
+.place-popup.maplibregl-popup-anchor-right .maplibregl-popup-content { transform-origin: 100% 50%; }
+.place-popup .maplibregl-popup-tip { transition: opacity 0.15s var(--ease-out); }
+@starting-style {
+  .place-popup .maplibregl-popup-content { opacity: 0; transform: scale(0.97); }
+  .place-popup .maplibregl-popup-tip { opacity: 0; }
+}
 .place-popup strong {
   font-size: 13px;
   font-weight: 500;
@@ -942,75 +1038,77 @@ export default function MapView({
 ### Appendix F. `src/utils/useSheetDrag.ts`
 
 ```ts
-import { useRef, type MouseEvent, type PointerEvent } from 'react'
+import { useRef, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 
 const SHEET_PEEK = 208 // keep in sync with --sheet-peek in theme.css
+const RUBBER = 0.2 // past either end, the sheet moves 20% as far as the finger
+const RUBBER_MAX = 24 // px, matches the solid shadow under the sheet in TheaterList.css
+const FLICK = 0.4 // px per ms
+
 const isMobile = () => window.matchMedia('(max-width: 899px)').matches
 
-interface Drag {
-  startY: number
-  base: number
-  max: number
-  lastY: number
-  lastT: number
-  velocity: number
-  moved: boolean
+function rubberBand(y: number, max: number) {
+  if (y < 0) return Math.max(-RUBBER_MAX, y * RUBBER)
+  if (y > max) return max + Math.min(RUBBER_MAX, (y - max) * RUBBER)
+  return y
 }
 
 /** Spread `handlers` on the sheet's <section> and pass it `panelRef`. */
 export function useSheetDrag(expanded: boolean, setExpanded: (next: boolean) => void) {
   const panelRef = useRef<HTMLElement>(null)
-  const drag = useRef<Drag | null>(null)
   const suppressClick = useRef(false)
 
-  const onPointerDown = (e: PointerEvent) => {
+  const onPointerDown = (down: ReactPointerEvent) => {
     suppressClick.current = false
     const panel = panelRef.current
-    if (!panel || !isMobile()) return
+    if (!panel || !down.isPrimary || !isMobile()) return
     // Expanded: only the grip drags, so the list can scroll. Collapsed: anywhere.
-    if (expanded && !(e.target as Element).closest('[data-sheet-grip]')) return
+    if (expanded && !(down.target as Element).closest('[data-sheet-grip]')) return
+
     const max = panel.offsetHeight - SHEET_PEEK
-    drag.current = {
-      startY: e.clientY,
-      base: expanded ? 0 : max,
-      max,
-      lastY: e.clientY,
-      lastT: e.timeStamp,
-      velocity: 0,
-      moved: false,
+    const base = expanded ? 0 : max
+    let moved = false
+    let velocity = 0
+    let lastY = down.clientY
+    let lastT = down.timeStamp
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerId !== down.pointerId) return
+      const dy = e.clientY - down.clientY
+      if (!moved) {
+        if (Math.abs(dy) < 6) return
+        moved = true
+        panel.style.transition = 'none'
+      }
+      velocity = (e.clientY - lastY) / Math.max(1, e.timeStamp - lastT)
+      lastY = e.clientY
+      lastT = e.timeStamp
+      panel.style.transform = `translateY(${rubberBand(base + dy, max)}px)`
     }
-  }
 
-  const onPointerMove = (e: PointerEvent) => {
-    const d = drag.current
-    const panel = panelRef.current
-    if (!d || !panel) return
-    const dy = e.clientY - d.startY
-    if (!d.moved) {
-      if (Math.abs(dy) < 6) return
-      d.moved = true
-      panel.setPointerCapture(e.pointerId)
-      panel.style.transition = 'none'
+    const onEnd = (e: PointerEvent) => {
+      if (e.pointerId !== down.pointerId) return
+      listeners.abort()
+      if (!moved) return
+      suppressClick.current = true
+      // Hand back to the CSS classes, which animate to the nearest end
+      panel.style.transition = ''
+      panel.style.transform = ''
+      // Holding still before letting go cancels the flick
+      const flicked = Math.abs(velocity) > FLICK && e.timeStamp - lastT < 80
+      const y = base + e.clientY - down.clientY
+      setExpanded(flicked ? velocity < 0 : y < max / 2)
     }
-    d.velocity = (e.clientY - d.lastY) / Math.max(1, e.timeStamp - d.lastT)
-    d.lastY = e.clientY
-    d.lastT = e.timeStamp
-    panel.style.transform = `translateY(${Math.min(d.max, Math.max(0, d.base + dy))}px)`
+
+    // On window, so a fast drag that leaves the sheet is still followed
+    const listeners = new AbortController()
+    const { signal } = listeners
+    window.addEventListener('pointermove', onMove, { signal })
+    window.addEventListener('pointerup', onEnd, { signal })
+    window.addEventListener('pointercancel', onEnd, { signal })
   }
 
-  const finish = (e: PointerEvent) => {
-    const d = drag.current
-    const panel = panelRef.current
-    drag.current = null
-    if (!d || !panel || !d.moved) return
-    suppressClick.current = true
-    panel.style.transition = ''
-    panel.style.transform = '' // hand back to the CSS class, which animates to the snap point
-    const y = d.base + (e.clientY - d.startY)
-    // A flick (0.4 px/ms) wins over position
-    setExpanded(Math.abs(d.velocity) > 0.4 ? d.velocity < 0 : y < d.max / 2)
-  }
-
+  // A drag that started on a card must not also select it
   const onClickCapture = (e: MouseEvent) => {
     if (!suppressClick.current) return
     suppressClick.current = false
@@ -1018,10 +1116,7 @@ export function useSheetDrag(expanded: boolean, setExpanded: (next: boolean) => 
     e.stopPropagation()
   }
 
-  return {
-    panelRef,
-    handlers: { onPointerDown, onPointerMove, onPointerUp: finish, onPointerCancel: finish, onClickCapture },
-  }
+  return { panelRef, handlers: { onPointerDown, onClickCapture } }
 }
 ```
 
@@ -1053,5 +1148,42 @@ export function useIntro() {
   }, [intro, start])
 
   return { intro, start }
+}
+```
+
+### Appendix H. `src/utils/useReorder.ts`
+
+```ts
+import { useLayoutEffect, useRef, type RefObject } from 'react'
+
+const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)' // --ease-in-out in theme.css
+
+/**
+ * Slides cards to their new places when the list order changes. The list must
+ * be `position: relative` and every card needs a `data-theater-id`.
+ */
+export function useReorder(listRef: RefObject<HTMLElement | null>, order: string, enabled: boolean) {
+  const lastTops = useRef(new Map<string, number>())
+  const lastOrder = useRef(order)
+
+  // Runs after every render, so the remembered positions stay current
+  useLayoutEffect(() => {
+    const changed = lastOrder.current !== order
+    lastOrder.current = order
+    const animate =
+      changed && enabled && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    listRef.current?.querySelectorAll<HTMLElement>('[data-theater-id]').forEach((card) => {
+      const id = card.dataset.theaterId!
+      const top = card.offsetTop
+      const from = lastTops.current.get(id)
+      lastTops.current.set(id, top)
+      if (!animate || from === undefined || from === top) return
+      card.animate(
+        [{ transform: `translateY(${from - top}px)` }, { transform: 'none' }],
+        { duration: 280, easing: EASE_IN_OUT },
+      )
+    })
+  })
 }
 ```
